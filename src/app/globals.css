@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Landscape screens: the hero is one composition that scales as a whole */
+@custom-variant stage (@media (min-width: 768px) and (min-aspect-ratio: 5/4));
 
 @theme {
   --color-primary: #DEDBC8;
@@ -13,6 +15,9 @@
 }
 
 :root {
+  /* One design pixel of the hero, which is drawn for an 824px tall screen
+     and needs 1340px of width */
+  --hero-u: min(calc(100vw / 1340), calc(100svh / 824));
   --font-serif: 'Instrument Serif', serif;
   --font-silkscreen: 'Silkscreen', cursive;
   --font-sans: 'Inter', sans-serif;
@@ -79,6 +84,21 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+}
+
+/* Re-bases Tailwind's spacing and type scale on --hero-u, so everything inside
+   grows and shrinks with the hero instead of staying at a fixed size */
+@media (min-width: 768px) and (min-aspect-ratio: 5/4) {
+  .hero-scale {
+    --spacing: calc(var(--hero-u) * 4);
+    --text-xs: max(10px, calc(var(--hero-u) * 12));
+    --text-sm: max(11px, calc(var(--hero-u) * 14));
+    --text-base: max(12px, calc(var(--hero-u) * 16));
+    --text-lg: max(12px, calc(var(--hero-u) * 18));
+    --text-xl: max(14px, calc(var(--hero-u) * 20));
+    --text-7xl: calc(var(--hero-u) * 72);
+    --container-7xl: calc(var(--hero-u) * 1280);
+  }
 }
 
 /* Custom SVG Noise Textures */

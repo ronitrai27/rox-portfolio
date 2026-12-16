@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import {
   ArrowUpRight,
@@ -23,8 +23,9 @@ import remarkGfm from "remark-gfm";
 import { NoiseBackground } from "@/components/ui/noise-background";
 import { SpinningText } from "@/components/ui/spinning-text";
 import { useRoxyAgent } from "@/modules/roxy-agent/use-roxy-agent";
+import PixelPortrait from "./PixelPortrait";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, SplitText);
 
 interface HeroProps {
   isLoaded?: boolean;
@@ -55,11 +56,10 @@ const STARTER_SUGGESTIONS = [
 ];
 
 export default function Hero({ isLoaded = false }: HeroProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const topNavRef = useRef<HTMLDivElement>(null);
   const title1Ref = useRef<HTMLHeadingElement>(null);
   const title2Ref = useRef<HTMLHeadingElement>(null);
-  const imageRef = useRef<HTMLDivElement>(null);
   const taglineRef = useRef<HTMLDivElement>(null);
   const bottomArrowRef = useRef<HTMLDivElement>(null);
   const bottomSocialsRef = useRef<HTMLDivElement>(null);
@@ -106,9 +106,8 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       };
 
       safeSet(topNavRef.current, { autoAlpha: 0, y: -25 });
-      safeSet([title1Ref.current, title2Ref.current], { autoAlpha: 0, y: 55 });
+      safeSet([title1Ref.current, title2Ref.current], { autoAlpha: 0 });
       safeSet(taglineRef.current, { autoAlpha: 0, y: 30 });
-      safeSet(imageRef.current, { autoAlpha: 0, y: 110, scale: 0.95 });
       safeSet(
         [
           bottomArrowRef.current,
@@ -146,40 +145,33 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       );
     }
 
-    // 2. Large Serif Italic Titles rise into place slowly
+    // 2. Titles rise into place letter by letter
     const titles = [title1Ref.current, title2Ref.current].filter(
       (el): el is HTMLHeadingElement => Boolean(el),
     );
-    if (titles.length > 0) {
-      tl.to(
-        titles,
+    const splits = titles.map((title) =>
+      SplitText.create(title, { type: "chars" }),
+    );
+    splits.forEach((split, i) => {
+      tl.set(titles[i], { autoAlpha: 1 }, 0);
+      tl.from(
+        split.chars,
         {
-          autoAlpha: 1,
-          y: 0,
-          duration: 1.3,
-          stagger: 0.18,
+          autoAlpha: 0,
+          yPercent: 70,
+          rotateX: -80,
+          transformPerspective: 600,
+          transformOrigin: "50% 100%",
+          duration: 1.1,
+          stagger: 0.045,
           ease: "power3.out",
+          onComplete: () => split.revert(),
         },
-        0.1,
+        0.1 + i * 0.35,
       );
-    }
+    });
 
-    // 3. User image rises into place from bottom with smooth fade
-    if (imageRef.current) {
-      tl.to(
-        imageRef.current,
-        {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          duration: 1.6,
-          ease: "power2.out",
-        },
-        0.15,
-      );
-    }
-
-    // 4. Tagline & buttons fade in
+    // 3. Tagline & buttons fade in
     if (taglineRef.current) {
       tl.to(
         taglineRef.current,
@@ -193,7 +185,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       );
     }
 
-    // 5. Left circular arrow, right socials, and quick-info tab appear
+    // 4. Left circular arrow, right socials, and quick-info tab appear
     const bottomControls = [
       bottomArrowRef.current,
       bottomSocialsRef.current,
@@ -213,17 +205,53 @@ export default function Hero({ isLoaded = false }: HeroProps) {
         0.5,
       );
     }
+
+    return () => {
+      tl.kill();
+      for (const split of splits) split.revert();
+    };
   }, [isLoaded]);
+
+  // Titles drift slightly against the pointer, giving the hero some depth
+  useGSAP(
+    () => {
+      const stage = containerRef.current;
+      const title = title1Ref.current;
+      const tagline = title2Ref.current;
+      if (!stage || !title || !tagline) return;
+
+      const media = gsap.matchMedia();
+      media.add(
+        "(hover: hover) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const to = { duration: 1.1, ease: "power3.out" };
+          const titleX = gsap.quickTo(title, "x", to);
+          const titleY = gsap.quickTo(title, "y", to);
+          const taglineX = gsap.quickTo(tagline, "x", to);
+          const onMove = (event: PointerEvent) => {
+            const x = event.clientX / window.innerWidth - 0.5;
+            const y = event.clientY / window.innerHeight - 0.5;
+            titleX(x * -22);
+            titleY(y * -10);
+            taglineX(x * 14);
+          };
+          stage.addEventListener("pointermove", onMove, { passive: true });
+          return () => stage.removeEventListener("pointermove", onMove);
+        },
+      );
+    },
+    { scope: containerRef },
+  );
 
   return (
     <section
       ref={containerRef}
-      className="relative h-screen w-full bg-[#eaeae8] text-black overflow-hidden flex flex-col justify-between px-6 py-6 select-none"
+      className="relative h-screen w-full bg-[#eaeae8] text-black overflow-hidden flex flex-col justify-between px-6 py-6 stage:p-[calc(var(--hero-u)*24)] select-none"
     >
       {/* Top Header Bar */}
       <header
         ref={topNavRef}
-        className="relative z-30 w-full flex justify-between items-center max-w-7xl mx-auto"
+        className="hero-scale relative z-30 w-full flex justify-between items-center max-w-7xl mx-auto"
       >
         {/* Name / Brand */}
         <span className="font-sans font-semibold text-lg sm:text-xl tracking-tight text-[#141b16]">
@@ -243,92 +271,81 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       </header>
 
       {/* Main Center Stage */}
-      <div className="relative w-full h-full! z-20">
-        <h1
-          ref={title1Ref}
-          className="text-5xl sm:text-7xl md:text-[112px] font-serif tracking-wider italic font-light absolute top-20 sm:top-20 md:top-24 left-1/2 md:left-[40%] -translate-x-1/2 whitespace-nowrap will-change-transform"
-        >
-          AI ENGINEER
-        </h1>
-        <div
-          ref={taglineRef}
-          className="absolute top-36 sm:top-40 md:top-1/3 md:mt-14 left-1/2 -translate-x-1/2 md:translate-x-0 w-full max-w-xs sm:max-w-md md:max-w-none text-center md:text-left will-change-transform px-4 md:px-0"
-        >
-          <h2
-            ref={title2Ref}
-            className="text-4xl sm:text-5xl md:text-7xl font-sans leading-tight md:leading-7 tracking-tight font-semibold"
+      <div className="absolute inset-x-0 top-0 bottom-0 stage:top-auto stage:h-[calc(var(--hero-u)*824)] hero-scale z-20">
+        {/* Positioning lives on the wrappers: GSAP bakes the translate of the
+            elements it animates into pixels, which breaks on resize */}
+        <div className="absolute top-36 stage:top-40 left-1/2 stage:left-[calc(50%-var(--hero-u)*146)] -translate-x-1/2">
+          <h1
+            ref={title1Ref}
+            className="text-5xl sm:text-7xl stage:text-[calc(var(--hero-u)*112)] font-serif tracking-wider italic font-light whitespace-nowrap will-change-transform"
           >
-            WHO SHIPS
-          </h2>
-          <p className="mt-4 sm:mt-6 md:mt-10">
-            <span className="text-sm sm:text-base md:text-lg tracking-tight capitalize leading-relaxed md:leading-0 font-sans font-medium">
-              code is the medium.
-              <br />
-              building the impossible is the point.
-            </span>
-          </p>
-
-          <div className="flex items-center justify-center md:justify-start gap-2.5 sm:gap-3 mt-5 sm:mt-6 ml-0 md:ml-10">
-            <NoiseBackground
-              containerClassName="w-fit p-1 rounded-full"
-              gradientColors={[
-                "rgb(197, 235, 53)",
-                "rgb(181, 224, 36)",
-                "rgb(220, 252, 70)",
-              ]}
+            AI ENGINEER
+          </h1>
+        </div>
+        <div className="absolute top-52 sm:top-56 stage:top-86 left-1/2 -translate-x-1/2 stage:translate-x-0 w-full max-w-xs sm:max-w-md stage:max-w-none text-center stage:text-left px-4 stage:px-0">
+          <div ref={taglineRef} className="will-change-transform">
+            <h2
+              ref={title2Ref}
+              className="text-4xl sm:text-5xl stage:text-7xl font-sans leading-tight stage:leading-7 tracking-tight font-semibold"
             >
-              <a
-                href="/resume.pdf"
-                download="Ronit_Rai_Resume.pdf"
-                className="h-full w-full cursor-pointer rounded-full bg-linear-to-r from-neutral-100 via-neutral-100 to-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-black shadow-[0px_2px_0px_0px_var(--color-neutral-50)_inset,0px_0.5px_1px_0px_var(--color-neutral-400)] transition-all duration-100 active:scale-98 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
-              >
-                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black" />
-                <span>Download CV</span>
-              </a>
-            </NoiseBackground>
+              WHO SHIPS
+            </h2>
+            <p className="mt-4 sm:mt-6 stage:mt-10 text-base">
+              <span className="text-sm sm:text-base stage:text-lg tracking-tight capitalize leading-relaxed stage:leading-0 font-sans font-medium">
+                code is the medium.
+                <br />
+                building the impossible is the point.
+              </span>
+            </p>
 
-            <NoiseBackground
-              containerClassName="w-fit p-1 rounded-full"
-              gradientColors={[
-                "rgb(197, 235, 53)",
-                "rgb(181, 224, 36)",
-                "rgb(220, 252, 70)",
-              ]}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  const worksEl = document.getElementById("works-stage");
-                  if (worksEl) {
-                    worksEl.scrollIntoView({ behavior: "smooth" });
-                  }
-                }}
-                className="h-full w-full cursor-pointer rounded-full bg-linear-to-r from-neutral-100 via-neutral-100 to-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-black shadow-[0px_2px_0px_0px_var(--color-neutral-50)_inset,0px_0.5px_1px_0px_var(--color-neutral-400)] transition-all duration-100 active:scale-98 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
+            <div className="flex items-center justify-center stage:justify-start gap-2.5 sm:gap-3 mt-5 sm:mt-6 ml-0 stage:ml-10">
+              <NoiseBackground
+                containerClassName="w-fit p-1 rounded-full"
+                gradientColors={[
+                  "rgb(197, 235, 53)",
+                  "rgb(181, 224, 36)",
+                  "rgb(220, 252, 70)",
+                ]}
               >
-                <span>See my Blogs</span>
-                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black" />
-              </button>
-            </NoiseBackground>
+                <a
+                  href="/resume.pdf"
+                  download="Ronit_Rai_Resume.pdf"
+                  className="h-full w-full cursor-pointer rounded-full bg-linear-to-r from-neutral-100 via-neutral-100 to-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-black shadow-[0px_2px_0px_0px_var(--color-neutral-50)_inset,0px_0.5px_1px_0px_var(--color-neutral-400)] transition-all duration-100 active:scale-98 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black" />
+                  <span>Download CV</span>
+                </a>
+              </NoiseBackground>
+
+              <NoiseBackground
+                containerClassName="w-fit p-1 rounded-full"
+                gradientColors={[
+                  "rgb(197, 235, 53)",
+                  "rgb(181, 224, 36)",
+                  "rgb(220, 252, 70)",
+                ]}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    const worksEl = document.getElementById("works-stage");
+                    if (worksEl) {
+                      worksEl.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                  className="h-full w-full cursor-pointer rounded-full bg-linear-to-r from-neutral-100 via-neutral-100 to-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-black shadow-[0px_2px_0px_0px_var(--color-neutral-50)_inset,0px_0.5px_1px_0px_var(--color-neutral-400)] transition-all duration-100 active:scale-98 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                >
+                  <span>See my Blogs</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black" />
+                </button>
+              </NoiseBackground>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* User Image: Grounded at bottom of screen, positioned to the left, behind bottom controls */}
-      <div
-        ref={imageRef}
-        className="absolute bottom-0 left-1/2 md:left-[32%] -translate-x-1/2 z-10 md:z-20 w-[85vw] max-w-[320px] sm:max-w-[460px] md:max-w-[540px] lg:max-w-[620px] xl:max-w-[660px] h-[46vh] sm:h-[60vh] md:h-[74vh] lg:h-[77vh] flex items-end justify-center pointer-events-none will-change-transform"
-      >
-        <div className="relative w-full h-full">
-          <Image
-            src="/rox_sofa.png"
-            alt="ROX"
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 680px"
-            className="object-contain object-bottom"
-          />
-        </div>
-      </div>
+      {/* Portrait: pixels that scatter under the pointer and spring back */}
+      <PixelPortrait isLoaded={isLoaded} stageRef={containerRef} />
 
       {/* Ask anything Tab (Right Screen Edge) */}
       <button
@@ -336,7 +353,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
         type="button"
         aria-label="Ask anything"
         onClick={() => setIsChatOpen(true)}
-        className="fixed sm:absolute right-0 top-1/2 z-30 bg-white/95 backdrop-blur-md border-l border-y border-black/10 py-2 sm:py-4 px-1 sm:px-2 rounded-l-lg sm:rounded-l-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] flex items-center justify-center cursor-pointer hover:bg-white transition-all duration-300 group hover:translate-x-[-3px]"
+        className="hero-scale fixed sm:absolute right-0 top-1/2 z-30 bg-white/95 backdrop-blur-md border-l border-y border-black/10 py-2 sm:py-4 px-1 sm:px-2 rounded-l-lg sm:rounded-l-xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] flex items-center justify-center cursor-pointer hover:bg-white transition-all duration-300 group hover:translate-x-[-3px]"
       >
         <div
           className="flex items-center gap-1 sm:gap-2"
@@ -345,7 +362,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
           <span className="w-3.5 h-3.5 sm:w-5 sm:h-5 flex items-center justify-center rounded-full text-[9px] sm:text-xs bg-[#c5eb35]">
             R
           </span>
-          <span className="font-sans text-[8px] sm:text-[11px] font-semibold tracking-wider text-neutral-800 group-hover:text-black uppercase whitespace-nowrap">
+          <span className="font-sans text-[8px] sm:text-[11px] stage:text-[max(9px,calc(var(--hero-u)*11))] font-semibold tracking-wider text-neutral-800 group-hover:text-black uppercase whitespace-nowrap">
             Ask anything
           </span>
         </div>
@@ -553,7 +570,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       </AnimatePresence>
 
       {/* Bottom Controls Bar */}
-      <footer className="relative z-30 w-full max-w-7xl mx-auto flex justify-between items-center mt-2 sm:mt-4">
+      <footer className="hero-scale relative z-30 w-full max-w-7xl mx-auto flex justify-between items-center mt-2 sm:mt-4">
         {/* Bottom Left: Spinning Text Scroll Indicator */}
         <div
           ref={bottomArrowRef}
@@ -569,7 +586,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
           <SpinningText
             radius={4.2}
             duration={12}
-            className="font-sans text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.2em] text-[#141b16] opacity-80 group-hover:opacity-100 transition-opacity"
+            className="font-sans text-[8px] sm:text-[9px] stage:text-[calc(var(--hero-u)*9)] font-bold uppercase tracking-[0.2em] text-[#141b16] opacity-80 group-hover:opacity-100 transition-opacity"
           >
             • SCROLL DOWN • DISCOVER MORE
           </SpinningText>
