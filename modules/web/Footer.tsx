@@ -58,7 +58,7 @@ const Footer = forwardRef<HTMLDivElement, FooterProps>(
             <div className="relative z-20 my-[-18px] sm:my-[-26px] md:my-[-34px] w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-[3px] sm:border-4 border-[#123826] shadow-[0_10px_35px_rgba(0,0,0,0.5)] bg-neutral-900 transition-transform duration-500 hover:scale-105">
               <Image
                 src="/rox_circle.png"
-                alt="ROX"
+                alt="Ronit Rai (ROX)"
                 fill
                 priority
                 sizes="(max-width: 768px) 112px, 144px"

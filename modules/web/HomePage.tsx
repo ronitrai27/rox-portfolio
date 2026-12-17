@@ -5,16 +5,16 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import Hero from "../../modules/web/Hero";
-import Overlay from "../../modules/web/Overlay";
-import LoadingScreen from "../../modules/web/LoadingScreen";
+import Hero from "./Hero";
+import Overlay from "./Overlay";
+import LoadingScreen from "./LoadingScreen";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 // Module-level variable persists across client navigation but resets on page refresh (F5)
 let hasShownLoaderInSession = false;
 
-export default function Home() {
+export default function HomePage() {
   const heroContentRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() => !hasShownLoaderInSession);

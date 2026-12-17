@@ -151,7 +151,7 @@ export default function PixelPortrait({
         <Image
           ref={imageRef}
           src="/rox_sofa.png"
-          alt="ROX"
+          alt="Ronit Rai (ROX), Full-Stack AI Engineer, seated in an armchair"
           fill
           priority
           sizes="(min-width: 768px) and (min-aspect-ratio: 5/4) min(43vw, 78vh), (min-width: 640px) 460px, 85vw"

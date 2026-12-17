@@ -18,6 +18,7 @@ import {
 import Footer from "../web/Footer";
 import TechStackSkills from "./TechStackSkills";
 import GitHubActivitySection from "./GitHubActivitySection";
+import FaqSection from "./FaqSection";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -167,7 +168,7 @@ const KnowMeBetterSection = forwardRef<HTMLDivElement, KnowMeBetterProps>(
                 <div className="relative w-full h-full">
                   <Image
                     src="/rox_study.png"
-                    alt="ROX Portrait"
+                    alt="Portrait of Ronit Rai (ROX), Full-Stack AI Engineer"
                     fill
                     className="object-contain object-bottom transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     priority
@@ -259,6 +260,9 @@ const KnowMeBetterSection = forwardRef<HTMLDivElement, KnowMeBetterProps>(
 
           {/* 03 / GitHub Activity & Stats Heatmap */}
           <GitHubActivitySection />
+
+          {/* 04 / Common questions */}
+          <FaqSection />
         </div>
 
         {/* Underlying Footer Section */}

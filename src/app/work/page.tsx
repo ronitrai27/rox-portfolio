@@ -9,96 +9,9 @@ import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
 import Footer from "../../../modules/web/Footer";
 import { SpinningText } from "@/components/ui/spinning-text";
+import { projectNumber, projects } from "@/lib/projects";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-interface WorkProject {
-  id: string;
-  number: string;
-  title: string;
-  tech: string[];
-  description: string;
-  image: string;
-  alignment: "left" | "right";
-  githubUrl?: string;
-  liveUrl?: string;
-  displayUrl?: string;
-}
-
-const projects: WorkProject[] = [
-  {
-    id: "wekraft",
-    number: "01",
-    title: "wekraft",
-    tech: ["LangGraph", "MCP", "Ably", "Inngest", "AWS"],
-    description:
-      "AI-powered project execution platform bridging Devs & PMs with bidirectional GitHub sync and third-party MCP integrations.",
-    image: "/wekraft.png",
-    alignment: "left",
-    githubUrl: "https://github.com/Wekraft-collaboration-platform",
-    liveUrl: "https://www.wekraft.xyz",
-  },
-  {
-    id: "clarioo",
-    number: "02",
-    title: "clarioo",
-    tech: ["Next.js", "Vapi", "Supabase", "Unsloth", "React Flow"],
-    description:
-      "Personalized career acceleration platform for students & professionals, featuring tailored roadmaps and AI-proctored mock interviews.",
-    image: "/clarioo.png",
-    alignment: "right",
-    githubUrl: "https://github.com/ronitrai27/clario-career_platform",
-    liveUrl: "https://www.clarioo.live",
-  },
-  {
-    id: "looma",
-    number: "03",
-    title: "looma",
-    tech: ["Vercel AI", "Firecrawl", "Liveblocks", "tldraw", "Convex"],
-    description:
-      "Real-time collaborative canvas enabling teams to sketch, design, and instantly generate live deployable web applications.",
-    image: "/looma.png",
-    alignment: "left",
-    githubUrl: "https://github.com/ronitrai27/looma-sketch_collaborate_deploy",
-    liveUrl: "https://looma-sketch-collaborate-deploy.vercel.app/",
-  },
-  {
-    id: "aria",
-    number: "04",
-    title: "Aria",
-    tech: ["LangGraph", "FastAPI", "Composio"],
-    description:
-      "Intelligent personal productivity operating system connecting Gmail, Slack, and Discord to turn daily chaos into automated action.",
-    image: "/aria.png",
-    alignment: "right",
-    githubUrl: "https://github.com/ronitrai27/aria-hackathon",
-    liveUrl: "https://aria-hackathon-topaz.vercel.app/",
-  },
-  {
-    id: "enterprise-sales-agent",
-    number: "05",
-    title: "Enterprise sales agent",
-    tech: ["LangGraph", "Hybrid RAG", "Temporal.io", "Guardrails", "Cohere"],
-    description:
-      "Enterprise-grade bilingual sales agent architected with semantic caching, strict guardrails, background jobs, and persistent memory.",
-    image: "/pan-agent.png",
-    alignment: "left",
-    githubUrl: "https://github.com/ronitrai27/customer_agent_punjabi",
-    displayUrl: "http://localhost:3000",
-  },
-  {
-    id: "vocalx",
-    number: "06",
-    title: "vocalx",
-    tech: ["Vapi", "Next.js 16", "React 19"],
-    description:
-      "Next-gen AI recruitment engine that automates JD parsing, question generation, and real-time proctored voice interviews with analytics.",
-    image: "/vocalx.png",
-    alignment: "right",
-    githubUrl: "https://github.com/ronitrai27/AI-VOICE-APP",
-    liveUrl: "https://www.vocalx.xyz",
-  },
-];
 
 export default function WorkPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -122,7 +35,8 @@ export default function WorkPage() {
         scrollTrigger: {
           trigger: containerRef.current,
           start: "top top",
-          end: "+=7200",
+          // Same scroll distance per project however many there are
+          end: `+=${projects.length * 1200}`,
           pin: pinnedStageRef.current,
           pinSpacing: true,
           scrub: 1,
@@ -188,12 +102,12 @@ export default function WorkPage() {
         }
       });
 
-      // 3. After the 6th project (vocalx) is viewed, glide the projects panel UPWARD
+      // 3. After the last project is viewed, glide the projects panel UPWARD
       // to seamlessly reveal the emerald green Footer sitting underneath!
       const lastProjectEndTime =
         (cards.length - 1) * step + transitionDuration + holdDuration;
 
-      // Exit card 6
+      // Exit last card
       if (cards.length > 0) {
         tl.to(
           cards[cards.length - 1],
@@ -235,7 +149,7 @@ export default function WorkPage() {
         {/* Layer 0 (Underneath): Footer Section */}
         <Footer ref={footerRef} />
 
-        {/* Layer 1 (On Top): White Projects Stage — Glides UPWARD on scroll after project 6! */}
+        {/* Layer 1 (On Top): White Projects Stage — Glides UPWARD on scroll after the last project! */}
         <div
           ref={projectsStageRef}
           className="absolute inset-0 w-full h-full bg-[#fafafa] text-[#141b16] z-20 overflow-hidden flex flex-col justify-between p-6 will-change-transform shadow-[0_25px_60px_rgba(0,0,0,0.3)]"
@@ -252,7 +166,7 @@ export default function WorkPage() {
 
             {/* Top Right - Contact */}
             <Link
-              href="/#about-section"
+              href="/contact"
               className="group bg-[#c5eb35] hover:bg-[#b5e024] text-[#141b16] font-sans font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-full flex items-center gap-2 transition-all duration-300 shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
             >
               <span>Contact</span>
@@ -283,7 +197,7 @@ export default function WorkPage() {
             style={{ zIndex: 20 }}
           >
             {projects.map((project, index) => {
-              const isLeft = project.alignment === "left";
+              const isLeft = index % 2 === 0;
               const targetUrl = project.liveUrl || project.githubUrl;
               const displayUrl =
                 project.displayUrl ||
@@ -490,7 +404,7 @@ export default function WorkPage() {
                                 >
                                   <Image
                                     src={project.image}
-                                    alt={project.title}
+                                    alt={`${project.title}: ${project.tagline}`}
                                     fill
                                     sizes="(max-width: 1024px) 90vw, 650px"
                                     className="object-cover object-top transition-transform duration-700 group-hover:scale-103"
@@ -500,7 +414,7 @@ export default function WorkPage() {
                               ) : (
                                 <Image
                                   src={project.image}
-                                  alt={project.title}
+                                  alt={`${project.title}: ${project.tagline}`}
                                   fill
                                   sizes="(max-width: 1024px) 90vw, 650px"
                                   className="object-cover object-top transition-transform duration-700 group-hover:scale-103"
@@ -515,7 +429,7 @@ export default function WorkPage() {
                         <div className="lg:col-span-5 flex flex-col justify-center gap-3 sm:gap-4 pl-0 lg:pl-4">
                           <div className="flex items-center gap-2">
                             <span className="px-3 py-1 rounded-full bg-black/5 font-mono text-xs font-semibold text-neutral-800">
-                              {project.number}
+                              {projectNumber(index)}
                             </span>
                           </div>
 
@@ -570,9 +484,9 @@ export default function WorkPage() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-black/5 hover:bg-black/10 border border-black/10 text-xs font-semibold text-[#141b16] transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-2xs"
-                                title="Open Live Site"
+                                title={project.liveLabel ?? "Open Live Site"}
                               >
-                                <span>Live Demo</span>
+                                <span>{project.liveLabel ?? "Live Demo"}</span>
                                 <ArrowUpRight className="w-3.5 h-3.5" />
                               </a>
                             )}
@@ -585,7 +499,7 @@ export default function WorkPage() {
                         <div className="lg:col-span-5 flex flex-col justify-center gap-3 sm:gap-4 pr-0 lg:pr-4 order-2 lg:order-1">
                           <div className="flex items-center gap-2">
                             <span className="px-3 py-1 rounded-full bg-black/5 font-mono text-xs font-semibold text-neutral-800">
-                              {project.number}
+                              {projectNumber(index)}
                             </span>
                           </div>
 
@@ -640,9 +554,9 @@ export default function WorkPage() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-black/5 hover:bg-black/10 border border-black/10 text-xs font-semibold text-[#141b16] transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-2xs"
-                                title="Open Live Site"
+                                title={project.liveLabel ?? "Open Live Site"}
                               >
-                                <span>Live Demo</span>
+                                <span>{project.liveLabel ?? "Live Demo"}</span>
                                 <ArrowUpRight className="w-3.5 h-3.5" />
                               </a>
                             )}
@@ -834,7 +748,7 @@ export default function WorkPage() {
                                 >
                                   <Image
                                     src={project.image}
-                                    alt={project.title}
+                                    alt={`${project.title}: ${project.tagline}`}
                                     fill
                                     sizes="(max-width: 1024px) 90vw, 650px"
                                     className="object-cover object-top transition-transform duration-700 group-hover:scale-103"
@@ -844,7 +758,7 @@ export default function WorkPage() {
                               ) : (
                                 <Image
                                   src={project.image}
-                                  alt={project.title}
+                                  alt={`${project.title}: ${project.tagline}`}
                                   fill
                                   sizes="(max-width: 1024px) 90vw, 650px"
                                   className="object-cover object-top transition-transform duration-700 group-hover:scale-103"

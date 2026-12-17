@@ -1,5 +1,8 @@
 // src/lib/roxy-agent/roxy-knowledge.ts
 
+import { projects } from "../projects";
+import { SITE_URL } from "../site";
+
 export const ROXY_PROFILE = {
   name: "Ronit Rai",
   nickname: "ROX",
@@ -10,10 +13,10 @@ export const ROXY_PROFILE = {
     github: "https://github.com/ronitrai27",
     linkedin: "https://www.linkedin.com/in/rox-aa53a1300/",
     x: "https://x.com/roxrai0027",
-    portfolio: "https://ronitrai.dev",
+    portfolio: SITE_URL,
     resume: "/resume.pdf",
   },
-  bio: `Ronit Rai (ROX) is a Full-Stack AI Engineer and the Founder of VRSA Analytics. He specializes in designing and deploying production-grade multi-agent AI systems, distributed cloud backends, and sleek modern web applications. He has delivered platforms generating ₹3.5L+ in client revenue, with deep expertise in multi-agent workflows (LangGraph), durable execution (Temporal.io), MCP tool protocols, and full-stack Next.js/React engineering.`,
+  bio: `Ronit Rai (ROX) is a Full-Stack AI Engineer and the Founder of VRSA Analytics and Catelog, a marketplace for AI agents. He specializes in designing and deploying production-grade multi-agent AI systems, distributed cloud backends, and sleek modern web applications. He has delivered platforms generating ₹3.5L+ in client revenue, with deep expertise in multi-agent workflows (LangGraph), durable execution (Temporal.io), MCP tool protocols, and full-stack Next.js/React engineering.`,
   coreSkills: [
     "Multi-Agent Architectures (LangGraph supervisor patterns, state graphs, checkpointing)",
     "Vercel AI SDK & Model Context Protocol (MCP)",
@@ -31,50 +34,6 @@ export const ROXY_PROFILE = {
     summary:
       "Owns end-to-end product engineering and system design for e-commerce, B2B, and B2C platforms. Leads architecture, client delivery, and technical execution — shipping production inventory platforms, AI chatbots, and SaaS systems with over ₹3.5L+ in generated revenue.",
   },
-  projects: [
-    {
-      name: "wekraft",
-      tagline: "AI-Powered Project Execution & Management Platform",
-      description:
-        "Bridges Devs and PMs with bidirectional GitHub sync and third-party MCP integrations. Includes Kaya PM Agent (sprint planning & workload prediction) and Harry Dev Agent (codebase monitoring & bug detection).",
-      tech: ["LangGraph", "MCP", "Ably", "Next.js", "Convex"],
-    },
-    {
-      name: "clarioo",
-      tagline: "Personalized Career Acceleration & Voice Proctoring",
-      description:
-        "A platform for students and professionals featuring tailored roadmaps and AI-proctored mock interviews using voice intelligence.",
-      tech: ["Next.js", "Vapi", "Supabase", "TypeScript"],
-    },
-    {
-      name: "looma",
-      tagline: "Real-time Collaborative Generative Canvas",
-      description:
-        "Enables teams to sketch, design, and instantly generate live deployable web applications in real-time.",
-      tech: ["Vercel AI SDK", "Firecrawl", "Liveblocks", "React 19"],
-    },
-    {
-      name: "Aria",
-      tagline: "Personal Productivity Operating System",
-      description:
-        "Connects Gmail, Slack, and Discord to turn daily communication chaos into automated, structured actions.",
-      tech: ["LangGraph", "FastAPI", "Composio", "Python"],
-    },
-    {
-      name: "Enterprise Sales Agent",
-      tagline: "Bilingual Enterprise-Grade Conversational Sales System",
-      description:
-        "Architected with semantic caching, strict guardrails, background jobs, and persistent memory for high-volume sales interactions.",
-      tech: ["LangGraph", "Hybrid RAG", "Temporal.io", "Redis"],
-    },
-    {
-      name: "vocalx",
-      tagline: "Next-Gen AI Voice Recruitment & Proctoring Engine",
-      description:
-        "Automates JD parsing, question generation, and real-time proctored voice interviews with automated candidate scorecards.",
-      tech: ["Vapi", "Next.js 16", "React 19", "Tailwind CSS"],
-    },
-  ],
   hobbies: [
     "Exploring cutting-edge open source AI frameworks and autonomous agent patterns",
     "Good food and trying new culinary experiences",
@@ -107,9 +66,10 @@ ${ROXY_PROFILE.bio}
 - Outside Work / Hobbies: ${ROXY_PROFILE.hobbies.join("; ")}.
 
 ## Key Projects Built by Ronit:
-${ROXY_PROFILE.projects
+${projects
   .map(
-    (p) => `- **${p.name}**: ${p.tagline} — ${p.description} (Tech: ${p.tech.join(", ")})`
+    (p) =>
+      `- **${p.title}**: ${p.tagline}. ${p.description} ${p.details ?? ""} (Tech: ${p.tech.join(", ")}; Source: ${p.githubUrl}${p.liveUrl ? `; ${p.liveLabel ?? "Live"}: ${p.liveUrl}` : ""})`,
   )
   .join("\n")}
 

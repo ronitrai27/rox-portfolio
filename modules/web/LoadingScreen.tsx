@@ -129,9 +129,9 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
         className="relative z-10 my-auto flex flex-col items-center justify-center text-center px-4"
       >
         <div className="flex items-center justify-center flex-wrap">
-          <h1 className="font-serif text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] tracking-tight text-black leading-none">
+          <p className="font-serif text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] tracking-tight text-black leading-none">
             {typedText}
-          </h1>
+          </p>
 
           {/* Typewriter cursor */}
           <span

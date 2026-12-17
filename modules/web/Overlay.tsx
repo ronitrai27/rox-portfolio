@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
+import { projectNumber, projects } from "@/lib/projects";
 import Footer from "./Footer";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -15,72 +16,6 @@ interface OverlayProps {
   className?: string;
   onVideoClick?: () => void;
 }
-
-interface ProjectItem {
-  id: string;
-  number: string;
-  title: string;
-  imageUrl: string;
-  description: string;
-  tech: string[];
-}
-
-const projectsData: ProjectItem[] = [
-  {
-    id: "wekraft",
-    number: "01",
-    title: "wekraft",
-    imageUrl: "/wekraft.png",
-    description:
-      "AI-powered project execution platform bridging Devs & PMs with bidirectional GitHub sync and third-party MCP integrations.",
-    tech: ["LangGraph", "MCP", "Ably"],
-  },
-  {
-    id: "clarioo",
-    number: "02",
-    title: "clarioo",
-    imageUrl: "/clarioo.png",
-    description:
-      "Personalized career acceleration platform for students & professionals, featuring tailored roadmaps and AI-proctored mock interviews.",
-    tech: ["Next.js", "Vapi", "Supabase"],
-  },
-  {
-    id: "looma",
-    number: "03",
-    title: "looma",
-    imageUrl: "/looma.png",
-    description:
-      "Real-time collaborative canvas enabling teams to sketch, design, and instantly generate live deployable web applications.",
-    tech: ["Vercel AI", "Firecrawl", "Liveblocks"],
-  },
-  {
-    id: "aria",
-    number: "04",
-    title: "Aria",
-    imageUrl: "/aria.png",
-    description:
-      "Intelligent personal productivity operating system connecting Gmail, Slack, and Discord to turn daily chaos into automated action.",
-    tech: ["LangGraph", "FastAPI", "Composio"],
-  },
-  {
-    id: "enterprise-sales-agent",
-    number: "05",
-    title: "Enterprise sales agent",
-    imageUrl: "/pan-agent.png",
-    description:
-      "Enterprise-grade bilingual sales agent architected with semantic caching, strict guardrails, background jobs, and persistent memory.",
-    tech: ["LangGraph", "Hybrid RAG", "Temporal.io"],
-  },
-  {
-    id: "vocalx",
-    number: "06",
-    title: "vocalx",
-    imageUrl: "/vocalx.png",
-    description:
-      "Next-gen AI recruitment engine that automates JD parsing, question generation, and real-time proctored voice interviews with analytics.",
-    tech: ["Vapi", "Next.js 16", "React 19"],
-  },
-];
 
 const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
   ({ className = "", onVideoClick }, ref) => {
@@ -259,12 +194,16 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
           x: () => window.innerWidth + 80,
         });
 
+        // Keep the cards moving at the same speed however many there are
+        const slideDuration = projects.length * 0.62;
+        const totalDuration = 3.5 + slideDuration;
+
         // Master pinned scrubbed timeline
         const masterTl = gsap.timeline({
           scrollTrigger: {
             trigger: stage,
             start: "top top",
-            end: "+=4600",
+            end: `+=${Math.round(totalDuration * 637)}`,
             pin: true,
             scrub: 1,
             anticipatePin: 1,
@@ -307,7 +246,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
         // Hold briefly so user sees centered Lemon green Projects
         masterTl.to({}, { duration: 0.3 });
 
-        // PHASE 2 (1.3 -> 5.0): Horizontal Project Cards Slide Across
+        // PHASE 2: Horizontal Project Cards Slide Across
         masterTl.to(
           track,
           {
@@ -316,7 +255,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
               const viewportWidth = window.innerWidth;
               return -(trackWidth - viewportWidth + 160);
             },
-            duration: 3.7,
+            duration: slideDuration,
             ease: "none",
           },
           ">",
@@ -325,7 +264,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
         // Hold cards briefly
         masterTl.to({}, { duration: 0.4 });
 
-        // PHASE 3 (5.4 -> 7.2): CURTAIN LIFT OVERLAY TRANSITION
+        // PHASE 3: CURTAIN LIFT OVERLAY TRANSITION
         // As you scroll further, the Projects panel glides UPWARD off the screen,
         // perfectly uncovering the green Achievements page resting underneath!
         masterTl.to(
@@ -378,7 +317,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
             </div>
 
             {/* Center Bold Big About Me */}
-            <h1 className="font-sans font-normal tracking-tight text-2xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.6rem] leading-[1.12] sm:leading-[1.16] text-center max-w-5xl mx-auto flex flex-col items-center">
+            <h2 className="font-sans font-normal tracking-tight text-2xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.6rem] leading-[1.12] sm:leading-[1.16] text-center max-w-5xl mx-auto flex flex-col items-center">
               <span className="overlay-headline-line block transition-colors duration-300">
                 I am ROX, an experienced
               </span>
@@ -401,11 +340,11 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
               <span className="overlay-headline-line block transition-colors duration-300">
                 breaks boundaries, and builds again.
               </span>
-            </h1>
+            </h2>
 
             {/* Subtext below it */}
             <p className="overlay-subtext font-sans text-xs sm:text-sm md:text-[15px] lg:text-base text-neutral-300 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-6 sm:mt-12 px-4">
-              I work across AI/ML, LLMs, RAG, multi-agent systems, MCP,
+              I&apos;m Ronit Rai. I work across AI/ML, LLMs, RAG, multi-agent systems, MCP,
               distributed architectures, cloud infrastructure, and full-stack
               engineering — turning ambitious ideas into production-grade
               systems built to scale.
@@ -497,7 +436,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
               ref={cardsTrackRef}
               className="absolute top-1/2 -translate-y-1/2 left-0 flex items-center gap-6 sm:gap-8 md:gap-9 pl-8 pr-20 z-20 will-change-transform"
             >
-              {projectsData.map((project) => (
+              {projects.map((project, index) => (
                 <Link
                   key={project.id}
                   href="/work"
@@ -506,8 +445,8 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
                   {/* Project Screenshot — Clean & Natural */}
                   <div className="relative w-full h-full overflow-hidden bg-neutral-100">
                     <img
-                      src={project.imageUrl}
-                      alt={project.title}
+                      src={project.image}
+                      alt={`${project.title}: ${project.tagline}`}
                       loading="lazy"
                       className="w-full h-full object-cover object-top group-hover:scale-104 transition-transform duration-700 ease-out"
                     />
@@ -518,7 +457,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
                     {/* Top Number & External Arrow with Frosted Glass Badges */}
                     <div className="absolute top-3.5 sm:top-4 left-3.5 sm:left-4 right-3.5 sm:right-4 flex justify-between items-center z-10">
                       <span className="px-2.5 py-0.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-mono font-medium text-white tracking-widest shadow-xs">
-                        {project.number}
+                        {projectNumber(index)}
                       </span>
 
                       <div className="w-8 h-8 rounded-full bg-black/35 backdrop-blur-md border border-white/20 flex items-center justify-center text-white group-hover:bg-[#c5eb35] group-hover:text-black group-hover:rotate-45 transition-all duration-300 shadow-xs">
@@ -538,7 +477,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
 
                       {/* Tech Pills */}
                       <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                        {project.tech.map((t) => (
+                        {project.tech.slice(0, 3).map((t) => (
                           <span
                             key={t}
                             className="px-2.5 py-0.5 rounded-full bg-[#c5eb35] text-[10px] sm:text-[11px] font-mono font-semibold text-[#141b16] shadow-xs"

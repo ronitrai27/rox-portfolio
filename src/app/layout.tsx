@@ -3,14 +3,22 @@ import "./globals.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SmoothCursor } from "@/components/ui/smooth-cursor";
+import { JsonLd } from "@/components/json-ld";
+import { PERSON, SITE_URL } from "@/lib/site";
+import { siteGraph } from "@/lib/structured-data";
 import { DesktopRecommendationModal } from "@/components/ui/DesktopRecommendationModal";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "ROX — Full-Stack AI Engineer",
-  description:
-    "Full-Stack AI Engineer & Builder architecting intelligent systems and shipping at scale.",
+  metadataBase: new URL(SITE_URL),
+  title: `${PERSON.name} (${PERSON.nickname}): ${PERSON.jobTitle}`,
+  description: PERSON.summary,
+  authors: [{ name: PERSON.name, url: SITE_URL }],
+  creator: PERSON.name,
+  robots: {
+    googleBot: { "max-image-preview": "large", "max-snippet": -1 },
+  },
 };
 
 export default function RootLayout({
@@ -33,6 +41,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-white text-neutral-900 selection:bg-[#c5eb35] selection:text-black">
+        <JsonLd data={siteGraph} />
         <SmoothCursor />
         <DesktopRecommendationModal />
         {children}
