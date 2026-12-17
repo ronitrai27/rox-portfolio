@@ -137,16 +137,16 @@ export const roxyTools = {
       // Load resume PDF buffer if present
       const attachments: any[] = [];
       try {
-        const resumePath = path.join(process.cwd(), "public", "resume.pdf");
+        const resumePath = path.join(process.cwd(), "public", "Ronit_Rai_AI_Engineer.pdf");
         if (fs.existsSync(resumePath)) {
           const resumeBuffer = fs.readFileSync(resumePath);
           attachments.push({
-            filename: "Ronit_Rai_Resume.pdf",
+            filename: "Ronit_Rai_AI_Engineer.pdf",
             content: resumeBuffer,
           });
         }
       } catch (attachErr) {
-        console.warn("[Roxy Tool] Could not read resume.pdf for attachment:", attachErr);
+        console.warn("[Roxy Tool] Could not read Ronit_Rai_AI_Engineer.pdf for attachment:", attachErr);
       }
 
       try {
@@ -169,7 +169,7 @@ export const roxyTools = {
                 Hello${greetingName},
               </p>
               <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1; margin: 0 0 16px 0;">
-                Thank you for your interest! Attached to this email is <strong>Ronit Rai's official Resume PDF (Ronit_Rai_Resume.pdf)</strong> along with his complete profile, direct links, and engineering dossier.
+                Thank you for your interest! Attached to this email is <strong>Ronit Rai's official Resume PDF (Ronit_Rai_AI_Engineer.pdf)</strong> along with his complete profile, direct links, and engineering dossier.
               </p>
 
               ${
@@ -185,7 +185,7 @@ export const roxyTools = {
                   ⚡ Direct Links &amp; Resume
                 </h3>
                 <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 2;">
-                  <li>📎 <strong>Resume Attachment:</strong> <em>Ronit_Rai_Resume.pdf</em> (attached below)</li>
+                  <li>📎 <strong>Resume Attachment:</strong> <em>Ronit_Rai_AI_Engineer.pdf</em> (attached below)</li>
                   <li>📧 <strong>Email:</strong> <a href="mailto:${ROXY_PRIMARY_EMAIL}" style="color: #c5eb35; text-decoration: none;">${ROXY_PRIMARY_EMAIL}</a></li>
                   <li>💼 <strong>LinkedIn:</strong> <a href="${ROXY_PROFILE.socials.linkedin}" style="color: #90caff; text-decoration: none;">${ROXY_PROFILE.socials.linkedin}</a></li>
                   <li>🐙 <strong>GitHub:</strong> <a href="${ROXY_PROFILE.socials.github}" style="color: #90caff; text-decoration: none;">${ROXY_PROFILE.socials.github}</a></li>

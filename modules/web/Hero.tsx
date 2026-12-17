@@ -308,8 +308,8 @@ export default function Hero({ isLoaded = false }: HeroProps) {
                 ]}
               >
                 <a
-                  href="/resume.pdf"
-                  download="Ronit_Rai_Resume.pdf"
+                  href="/Ronit_Rai_AI_Engineer.pdf"
+                  download="Ronit_Rai_AI_Engineer.pdf"
                   className="h-full w-full cursor-pointer rounded-full bg-linear-to-r from-neutral-100 via-neutral-100 to-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-black shadow-[0px_2px_0px_0px_var(--color-neutral-50)_inset,0px_0.5px_1px_0px_var(--color-neutral-400)] transition-all duration-100 active:scale-98 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black" />
@@ -325,19 +325,13 @@ export default function Hero({ isLoaded = false }: HeroProps) {
                   "rgb(220, 252, 70)",
                 ]}
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    const worksEl = document.getElementById("works-stage");
-                    if (worksEl) {
-                      worksEl.scrollIntoView({ behavior: "smooth" });
-                    }
-                  }}
+                <Link
+                  href="/work"
                   className="h-full w-full cursor-pointer rounded-full bg-linear-to-r from-neutral-100 via-neutral-100 to-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-black shadow-[0px_2px_0px_0px_var(--color-neutral-50)_inset,0px_0.5px_1px_0px_var(--color-neutral-400)] transition-all duration-100 active:scale-98 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
                 >
-                  <span>See my Blogs</span>
+                  <span>View my Work</span>
                   <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black" />
-                </button>
+                </Link>
               </NoiseBackground>
             </div>
           </div>

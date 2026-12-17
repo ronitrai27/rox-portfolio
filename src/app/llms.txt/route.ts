@@ -16,7 +16,7 @@ export function GET() {
 - [Work](${SITE_URL}/work): all projects with links to demos and source code
 - [About](${SITE_URL}/about): background, process, tech stack and FAQ
 - [Contact](${SITE_URL}/contact): contact form
-- [Resume](${SITE_URL}/resume.pdf): PDF
+- [Resume](${SITE_URL}/Ronit_Rai_AI_Engineer.pdf): PDF
 
 ## Projects
 

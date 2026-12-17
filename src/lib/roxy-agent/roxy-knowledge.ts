@@ -14,7 +14,7 @@ export const ROXY_PROFILE = {
     linkedin: "https://www.linkedin.com/in/rox-aa53a1300/",
     x: "https://x.com/roxrai0027",
     portfolio: SITE_URL,
-    resume: "/resume.pdf",
+    resume: "/Ronit_Rai_AI_Engineer.pdf",
   },
   bio: `Ronit Rai (ROX) is a Full-Stack AI Engineer and the Founder of VRSA Analytics and Catelog, a marketplace for AI agents. He specializes in designing and deploying production-grade multi-agent AI systems, distributed cloud backends, and sleek modern web applications. He has delivered platforms generating ₹3.5L+ in client revenue, with deep expertise in multi-agent workflows (LangGraph), durable execution (Temporal.io), MCP tool protocols, and full-stack Next.js/React engineering.`,
   coreSkills: [
