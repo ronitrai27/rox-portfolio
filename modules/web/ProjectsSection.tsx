@@ -130,11 +130,7 @@ const ProjectsSection = React.forwardRef<HTMLDivElement, ProjectsSectionProps>(
         gsap.set(subtitle, { color: "rgba(255, 255, 255, 0.7)" });
 
         // Cards start off-screen to the left: "Phots from left side starts comign on scroll"
-        gsap.set(cards, {
-          x: -550,
-          autoAlpha: 0,
-          scale: 0.94,
-        });
+        gsap.set(cards, { autoAlpha: 0 });
 
         gsap.set(track, { x: 0 });
 
@@ -239,11 +235,9 @@ const ProjectsSection = React.forwardRef<HTMLDivElement, ProjectsSectionProps>(
         masterTl.to(
           cards,
           {
-            x: 0,
             autoAlpha: 1,
-            scale: 1,
-            stagger: 0.2,
-            duration: 1.2,
+            stagger: 0.08,
+            duration: 0.8,
             ease: "power2.out",
           },
           "cardsEnterLeft",
@@ -259,13 +253,37 @@ const ProjectsSection = React.forwardRef<HTMLDivElement, ProjectsSectionProps>(
             x: () => {
               const trackWidth = track.scrollWidth;
               const viewportWidth = window.innerWidth;
-              return -(trackWidth - viewportWidth + 180);
+              return -(trackWidth - viewportWidth);
             },
             duration: 2.8,
             ease: "none", // REQUIRED by GSAP ScrollTrigger for 1:1 scroll responsiveness
           },
           ">",
         );
+
+        // Cards at the screen edges are tall, the one in the middle is shorter.
+        const inners = cards.map(
+          (c) => c.querySelector(".project-card-inner") as HTMLElement,
+        );
+        const shape = () => {
+          const vw = window.innerWidth;
+          cards.forEach((card, i) => {
+            const r = card.getBoundingClientRect();
+            const d = Math.max(
+              -1,
+              Math.min(1, (r.left + r.width / 2 - vw / 2) / (vw * 0.6)),
+            );
+            const t = Math.abs(d);
+            gsap.set(inners[i], {
+              scaleY: 0.72 + 0.28 * t * t,
+              rotationY: -d * 14,
+              transformOrigin: "50% 50%",
+            });
+          });
+        };
+        shape();
+        gsap.ticker.add(shape);
+        return () => gsap.ticker.remove(shape);
       },
       { scope: sectionRef },
     );
@@ -337,59 +355,24 @@ const ProjectsSection = React.forwardRef<HTMLDivElement, ProjectsSectionProps>(
         {/* Horizontal Cards Track: Glides in from left across the screen */}
         <div
           ref={cardsTrackRef}
-          className="absolute top-1/2 -translate-y-1/2 left-0 flex items-center gap-6 sm:gap-8 md:gap-9 pl-[8vw] pr-[16vw] z-20 will-change-transform"
+          className="absolute top-1/2 -translate-y-1/2 left-0 flex items-center gap-5 sm:gap-6 pl-[35vw] pr-[35vw] z-20 will-change-transform"
         >
           {projectsData.map((project) => (
             <Link
               key={project.id}
               href="/work"
-              className="project-card group relative flex-shrink-0 w-[320px] sm:w-[420px] md:w-[510px] lg:w-[610px] xl:w-[650px] h-[260px] sm:h-[320px] md:h-[380px] lg:h-[425px] xl:h-[445px] rounded-2xl sm:rounded-xl overflow-hidden bg-transparent shadow-[0_16px_45px_rgba(0,0,0,0.12)] border border-black/10 transition-all duration-500 hover:shadow-[0_24px_55px_rgba(0,0,0,0.22)] hover:-translate-y-1.5 cursor-pointer will-change-transform block"
+              aria-label={project.title}
+              className="project-card relative flex-shrink-0 w-[62vw] sm:w-[40vw] lg:w-[30vw] h-[58vh] block cursor-pointer"
+              style={{ perspective: 1200 }}
             >
-              {/* Project Screenshot — Clean & Natural */}
-              <div className="relative w-full h-full overflow-hidden bg-neutral-100">
+              <div className="project-card-inner w-full h-full rounded-2xl overflow-hidden bg-neutral-100 shadow-[0_16px_45px_rgba(0,0,0,0.14)] will-change-transform">
                 <img
                   src={project.imageUrl}
                   alt={project.title}
                   loading="lazy"
-                  className="w-full h-full object-cover object-top group-hover:scale-104 transition-transform duration-700 ease-out"
+                  draggable={false}
+                  className="w-full h-full object-cover object-top"
                 />
-
-                {/* Subtle bottom-only shade strictly to make text readable */}
-                <div className="absolute bottom-0 inset-x-0 h-36 sm:h-44 md:h-52 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none" />
-
-                {/* Top Number & External Arrow with Frosted Glass Badges */}
-                <div className="absolute top-3.5 sm:top-4 left-3.5 sm:left-4 right-3.5 sm:right-4 flex justify-between items-center z-10">
-                  <span className="px-2.5 py-0.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-mono font-medium text-white tracking-widest shadow-xs">
-                    {project.number}
-                  </span>
-
-                  <div className="w-8 h-8 rounded-full bg-black/35 backdrop-blur-md border border-white/20 flex items-center justify-center text-white group-hover:bg-[#c5eb35] group-hover:text-black group-hover:rotate-45 transition-all duration-300 shadow-xs">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </div>
-                </div>
-
-                {/* Bottom Project Info */}
-                <div className="absolute bottom-3.5 sm:bottom-4 left-3.5 sm:left-5 right-3.5 sm:right-5 z-10 flex flex-col gap-1 sm:gap-1.5">
-                  <h3 className="font-sans font-bold text-lg sm:text-xl md:text-2xl text-white tracking-tight leading-tight drop-shadow-sm">
-                    {project.title}
-                  </h3>
-
-                  <p className="font-sans text-xs sm:text-[13px] text-neutral-100/95 line-clamp-2 leading-relaxed drop-shadow-xs">
-                    {project.description}
-                  </p>
-
-                  {/* Tech Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                    {project.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="px-2.5 py-0.5 rounded-full bg-[#c5eb35] text-[10px] sm:text-[11px] font-mono  text-[#141b16] shadow-xs"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
               </div>
             </Link>
           ))}

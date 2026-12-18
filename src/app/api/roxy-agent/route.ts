@@ -9,6 +9,7 @@ import {
   type UIMessage,
 } from "ai";
 import { ROXY_SYSTEM_PROMPT } from "@/lib/roxy-agent/roxy-knowledge";
+import type { RoxyReplyStats } from "@/lib/roxy-agent/roxy-stats";
 import { roxyTools } from "@/lib/roxy-agent/roxy-tools";
 
 export type RoxyTools = InferUITools<typeof roxyTools>;
@@ -60,7 +61,12 @@ function checkRateLimit(ip: string): { allowed: boolean; retryAfterSeconds: numb
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
+/** Model shown in the chat footer; override with ROXY_MODEL. */
+const MODEL = process.env.ROXY_MODEL || "gpt-6-luna";
+
+
 export async function POST(req: Request) {
+  const startedAt = Date.now();
   try {
     // 1. Check Rate Limit
     const clientIp = getClientIp(req);
@@ -104,12 +110,14 @@ export async function POST(req: Request) {
     });
 
     const result = streamText({
-      model: customOpenai("gpt-4o-mini"),
+      model: customOpenai(MODEL),
+      // A reasoning model: keep thinking light so a chat reply stays quick
+      providerOptions: { openai: { reasoningEffort: "low" } },
       system: ROXY_SYSTEM_PROMPT,
       messages: await convertToModelMessages(messages),
       tools: roxyTools,
       toolChoice: "auto",
-      stopWhen: stepCountIs(3),
+      stopWhen: stepCountIs(5),
       onFinish: async ({ text }) => {
         console.log(
           "[Roxy Agent] Finished generation:",
@@ -121,6 +129,21 @@ export async function POST(req: Request) {
     return result.toUIMessageStreamResponse({
       sendReasoning: false,
       sendSources: false,
+      messageMetadata: ({ part }) => {
+        if (part.type !== "finish") return undefined;
+        const usage = part.totalUsage;
+        const stats: RoxyReplyStats = {
+          model: MODEL,
+          inputTokens: usage.inputTokens ?? 0,
+          outputTokens: usage.outputTokens ?? 0,
+          reasoningTokens: usage.outputTokenDetails?.reasoningTokens ?? 0,
+          totalTokens:
+            usage.totalTokens ??
+            (usage.inputTokens ?? 0) + (usage.outputTokens ?? 0),
+          durationMs: Date.now() - startedAt,
+        };
+        return stats;
+      },
     });
   } catch (error: any) {
     console.error("[Roxy Agent] API Route Error:", error);

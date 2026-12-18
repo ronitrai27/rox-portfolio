@@ -1,9 +1,9 @@
 "use client";
 
-import React, { forwardRef, useState } from "react";
+import React, { forwardRef, useRef, useState } from "react";
 import Image from "next/image";
 import { Check, Copy } from "lucide-react";
-import RoxyChatWidget from "@/modules/roxy-agent/RoxyChatWidget";
+import RoxMascot from "@/modules/rox-mascot/RoxMascot";
 
 interface FooterProps {
   className?: string;
@@ -12,6 +12,7 @@ interface FooterProps {
 const Footer = forwardRef<HTMLDivElement, FooterProps>(
   ({ className = "" }, ref) => {
     const [copied, setCopied] = useState(false);
+    const mascotStandRef = useRef<HTMLDivElement>(null);
     const email = "ronitrai1237@gmail.com";
 
     const handleCopyEmail = () => {
@@ -39,8 +40,8 @@ const Footer = forwardRef<HTMLDivElement, FooterProps>(
         {/* Film grain noise overlay */}
         <div className="absolute inset-0 bg-noise opacity-15 pointer-events-none mix-blend-overlay" />
 
-        {/* Ask anything Tab (Right Screen Edge) */}
-        <RoxyChatWidget positionClass="absolute right-0 top-1/2 z-30" />
+        {/* Rox, waving next to the email address */}
+        <RoxMascot standRef={mascotStandRef} role="greet" />
 
         {/* Top spacer */}
         <div className="w-full h-8 sm:h-12" />
@@ -73,7 +74,7 @@ const Footer = forwardRef<HTMLDivElement, FooterProps>(
           </div>
 
           {/* Email Section */}
-          <div className="flex flex-col items-center mt-10 sm:mt-14">
+          <div className="relative flex flex-col items-center mt-10 sm:mt-14">
             <span className="font-sans text-xs sm:text-sm text-neutral-300 font-normal tracking-wide">
               Drop me an email:
             </span>
@@ -100,6 +101,11 @@ const Footer = forwardRef<HTMLDivElement, FooterProps>(
                 )}
               </button>
             </div>
+
+            <div
+              ref={mascotStandRef}
+              className="pointer-events-none mt-12 h-28 w-40 md:absolute md:-bottom-5 md:left-full md:mt-0 md:h-44 md:w-36"
+            />
           </div>
         </div>
 

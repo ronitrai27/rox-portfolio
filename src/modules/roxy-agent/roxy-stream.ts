@@ -1,10 +1,13 @@
 // src/modules/roxy-agent/roxy-stream.ts
+import type { RoxyReplyStats } from "@/lib/roxy-agent/roxy-stats";
 
 export type StreamEvent =
   | { type: "start" }
   | { type: "start-step" }
   | { type: "finish-step" }
-  | { type: "finish"; finishReason: string }
+  | { type: "finish"; finishReason: string; messageMetadata?: RoxyReplyStats }
+  | { type: "message-metadata"; messageMetadata: RoxyReplyStats }
+  | { type: "error"; errorText: string }
   | { type: "text-start"; id: string }
   | { type: "text-delta"; id: string; delta: string }
   | { type: "text-end"; id: string }
@@ -23,6 +26,7 @@ export interface RoxyStreamCallbacks {
   onTextDone?: (fullText: string) => void;
   onToolStart?: (toolName: string) => void;
   onToolDone?: (toolName: string, output: unknown) => void;
+  onStats?: (stats: RoxyReplyStats) => void;
   onFinish?: () => void;
   onError?: (err: Error) => void;
 }
@@ -88,6 +92,15 @@ export async function streamRoxyAgent(
       }
 
       switch (event.type) {
+        case "finish":
+        case "message-metadata":
+          if (event.messageMetadata) callbacks.onStats?.(event.messageMetadata);
+          break;
+
+        case "error":
+          callbacks.onError?.(new Error(event.errorText));
+          return;
+
         case "text-start":
           textBlocks.set(event.id, "");
           break;
@@ -120,4 +133,6 @@ export async function streamRoxyAgent(
       }
     }
   }
+  // The stream can end without a [DONE] line
+  callbacks.onFinish?.();
 }

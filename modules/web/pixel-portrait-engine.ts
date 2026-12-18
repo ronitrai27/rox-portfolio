@@ -382,6 +382,9 @@ export function createPixelPortrait(
       uniforms.uMap.value?.dispose();
       material.dispose();
       renderer.dispose();
+      // Release the GPU context now; browsers cap live WebGL contexts (~16) and
+      // un-released ones from remounts/HMR get the page blocked from making more.
+      renderer.forceContextLoss();
       canvas.remove();
     },
   };

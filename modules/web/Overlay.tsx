@@ -470,22 +470,6 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
                       <h3 className="font-sans font-bold text-lg sm:text-xl md:text-2xl text-white tracking-tight leading-tight drop-shadow-sm">
                         {project.title}
                       </h3>
-
-                      <p className="font-sans text-xs sm:text-[13px] text-neutral-100/95 line-clamp-2 leading-relaxed drop-shadow-xs">
-                        {project.description}
-                      </p>
-
-                      {/* Tech Pills */}
-                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                        {project.tech.slice(0, 3).map((t) => (
-                          <span
-                            key={t}
-                            className="px-2.5 py-0.5 rounded-full bg-[#c5eb35] text-[10px] sm:text-[11px] font-mono font-semibold text-[#141b16] shadow-xs"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
                     </div>
                   </div>
                 </Link>

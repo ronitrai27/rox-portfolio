@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Copy, Loader2, Send } from "lucide-react";
 import { NoiseBackground } from "@/components/ui/noise-background";
-import RoxyChatWidget from "@/modules/roxy-agent/RoxyChatWidget";
+import RoxMascot from "@/modules/rox-mascot/RoxMascot";
 
 export default function ContactPage() {
+  const mascotStandRef = useRef<HTMLDivElement>(null);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -56,8 +57,7 @@ export default function ContactPage() {
 
   return (
     <main className="relative min-h-screen w-full bg-[#eaeae8] text-[#141b16] flex flex-col justify-between p-6 sm:p-10 md:p-14 selection:bg-[#c5eb35] selection:text-black overflow-x-hidden">
-      {/* Ask anything Tab on right edge */}
-      <RoxyChatWidget positionClass="fixed right-0 top-1/2 -translate-y-1/2 z-30" />
+      <RoxMascot standRef={mascotStandRef} />
 
       {/* Top Header */}
       <header className="relative z-20 w-full max-w-4xl mx-auto flex items-center justify-between">
@@ -90,6 +90,11 @@ export default function ContactPage() {
 
       {/* Center Stage: Minimal Contact Form */}
       <div className="relative z-10 w-full max-w-2xl mx-auto my-auto py-10 sm:py-14 flex flex-col items-center">
+        {/* Where the mascot lives: beside the form, or under it when narrow */}
+        <div
+          ref={mascotStandRef}
+          className="pointer-events-none order-last mt-14 mb-16 h-32 w-full lg:absolute lg:top-88 lg:left-full lg:my-0 lg:h-48 lg:w-[calc(50vw-23rem)]"
+        />
         {/* Editorial Title */}
         <div className="text-center mb-8 sm:mb-10">
           <span className="inline-block font-sans text-xs font-bold uppercase tracking-[0.2em] text-[#5a625b] mb-3">

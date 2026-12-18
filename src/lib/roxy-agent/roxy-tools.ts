@@ -6,14 +6,72 @@ import { Resend } from "resend";
 import { z } from "zod";
 import { ROXY_PROFILE } from "./roxy-knowledge";
 
-const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
-const resend = new Resend(RESEND_API_KEY);
+// Created on first use: `new Resend()` throws without a key, which would take
+// the whole chat down instead of only the two email tools
+let resendClient: Resend | null = null;
+function getResend(): Resend | null {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return null;
+  resendClient ??= new Resend(key);
+  return resendClient;
+}
+const EMAIL_OFF = {
+  success: false,
+  message:
+    "Email isn't set up on this site right now. Please write to Ronit directly instead.",
+};
 
 const ROXY_PRIMARY_EMAIL = process.env.ROXY_EMAIL || ROXY_PROFILE.email;
 const SENDER_EMAIL =
   process.env.RESEND_FROM_EMAIL || "Roxy Agent <roxy@wekraft.xyz>";
 
+const PROFILE_PATH = path.join(process.cwd(), "Profile.md");
+
+/** The "## " headings of Profile.md, so the model can ask for one section. */
+function readProfileSections(): Map<string, string> {
+  const raw = fs.readFileSync(PROFILE_PATH, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  const sections = new Map<string, string>();
+  for (const chunk of raw.split(/^## /m).slice(1)) {
+    const newline = chunk.indexOf("\n");
+    sections.set(chunk.slice(0, newline).trim(), chunk.slice(newline + 1).trim());
+  }
+  return sections;
+}
+
 export const roxyTools = {
+  readProfile: tool({
+    description:
+      "Read Ronit's (ROX) detailed profile: experience with dates and metrics, every project in depth, skills, achievements, education, working style, hobbies and FAQ. Call it whenever a question needs specifics beyond the short summary you already have. Pass a section to read only that part, or omit it to read everything.",
+    inputSchema: z.object({
+      section: z
+        .string()
+        .optional()
+        .describe(
+          "One heading: Snapshot, Contact and links, Skills, Experience, Projects, Achievements, Education, How he works, Outside work, FAQ for visitors",
+        ),
+    }),
+    execute: async ({ section }) => {
+      try {
+        const sections = readProfileSections();
+        if (section) {
+          const wanted = section.toLowerCase();
+          for (const [heading, body] of sections) {
+            if (heading.toLowerCase().includes(wanted)) {
+              return { section: heading, content: body };
+            }
+          }
+        }
+        return {
+          section: "all",
+          content: [...sections].map(([h, b]) => `## ${h}\n${b}`).join("\n\n"),
+        };
+      } catch (err: any) {
+        console.error("[Agent Tool] readProfile failed:", err);
+        return { section: "error", content: "The profile could not be read right now." };
+      }
+    },
+  }),
+
   contactRoxy: tool({
     description:
       "Send a message and contact details from a portfolio visitor directly to Ronit Rai (ROX) via email.",
@@ -75,6 +133,8 @@ export const roxyTools = {
           </div>
         `;
 
+        const resend = getResend();
+        if (!resend) return EMAIL_OFF;
         const response = await resend.emails.send({
           from: SENDER_EMAIL,
           to: [ROXY_PRIMARY_EMAIL],
@@ -217,6 +277,8 @@ export const roxyTools = {
           </div>
         `;
 
+        const resend = getResend();
+        if (!resend) return EMAIL_OFF;
         const response = await resend.emails.send({
           from: SENDER_EMAIL,
           to: [recipientEmail],

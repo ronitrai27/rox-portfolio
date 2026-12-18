@@ -3,6 +3,7 @@ import "./globals.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SmoothCursor } from "@/components/ui/smooth-cursor";
+import RoxProvider from "@/modules/rox-mascot/RoxProvider";
 import { JsonLd } from "@/components/json-ld";
 import { PERSON, SITE_URL } from "@/lib/site";
 import { siteGraph } from "@/lib/structured-data";
@@ -44,7 +45,7 @@ export default function RootLayout({
         <JsonLd data={siteGraph} />
         <SmoothCursor />
         <DesktopRecommendationModal />
-        {children}
+        <RoxProvider>{children}</RoxProvider>
       </body>
     </html>
   );

@@ -52,7 +52,9 @@ export default function PixelPortrait({
     const onTouchEnd = (event: PointerEvent) => {
       if (event.pointerType === "touch") onPointerEnd();
     };
+    let canvas: HTMLCanvasElement | null = null;
     const onContextLost = () => {
+      canvas?.removeEventListener("webglcontextlost", onContextLost);
       engineRef.current?.dispose();
       engineRef.current = null;
       setMode("photo");
@@ -71,9 +73,8 @@ export default function PixelPortrait({
         ]);
         if (cancelled) return;
         engineRef.current = createPixelPortrait(layer, box, image);
-        layer
-          .querySelector("canvas")
-          ?.addEventListener("webglcontextlost", onContextLost);
+        canvas = layer.querySelector("canvas");
+        canvas?.addEventListener("webglcontextlost", onContextLost);
         observer = new ResizeObserver(scheduleLayout);
         observer.observe(layer);
         // A resize can make the browser pick a larger version of the photo
@@ -95,6 +96,7 @@ export default function PixelPortrait({
       cancelled = true;
       clearTimeout(resizeTimer);
       observer?.disconnect();
+      canvas?.removeEventListener("webglcontextlost", onContextLost);
       image.removeEventListener("load", scheduleLayout);
       stage.removeEventListener("pointerdown", onPointer);
       stage.removeEventListener("pointermove", onPointer);
