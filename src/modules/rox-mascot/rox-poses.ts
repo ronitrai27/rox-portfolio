@@ -49,6 +49,8 @@ export const REST = {
   mouth: 0,
   mug: 0,
   sip: 0,
+  /** Size of the laptop on his lap, 0 when he has none. */
+  laptop: 0,
 };
 
 export type Pose = typeof REST;
@@ -71,6 +73,7 @@ export type Gesture =
   | "nod"
   | "read"
   | "whoa"
+  | "type"
   | "crouch"
   | "fly";
 
@@ -94,6 +97,7 @@ export const DURATION: Record<Gesture, number> = {
   nod: 1.4,
   read: 3,
   whoa: 0.7,
+  type: 8,
   crouch: 0.26,
   fly: 0.7,
 };
@@ -113,7 +117,7 @@ function breathe(p: Pose, t: number) {
 }
 
 /** Swaps the legs of any gesture for ones dangling over an edge. */
-function seat(p: Pose, t: number) {
+function seat(p: Pose, t: number, laptop = false) {
   const swing = sin(t * 2.6);
   p.lift = 0;
   p.pelvis = REST.pelvis;
@@ -125,11 +129,22 @@ function seat(p: Pose, t: number) {
   p.footRZ = 0.42 - swing * 0.12;
   p.footLP = -0.1 - swing * 0.2;
   p.footRP = -0.1 + swing * 0.2;
-  // Idle hands hold on to the edge
-  if (p.leftY < 0.12)
-    Object.assign(p, { leftX: 0.5, leftY: -0.04, leftZ: 0.14 });
+  // Idle hands hold on to the edge, or rest on the laptop when he has one
+  if (p.leftY < 0.12) {
+    Object.assign(
+      p,
+      laptop
+        ? { leftX: 0.24, leftY: 0.29, leftZ: 0.34 }
+        : { leftX: 0.5, leftY: -0.04, leftZ: 0.14 },
+    );
+  }
   if (p.rightY < 0.12) {
-    Object.assign(p, { rightX: -0.5, rightY: -0.04, rightZ: 0.14 });
+    Object.assign(
+      p,
+      laptop
+        ? { rightX: -0.24, rightY: 0.29, rightZ: 0.34 }
+        : { rightX: -0.5, rightY: -0.04, rightZ: 0.14 },
+    );
   }
 }
 
@@ -395,6 +410,28 @@ const GESTURES: Record<Gesture, (p: Pose, t: number) => void> = {
     p.browSkew = 0.7;
     p.smile = 0.6;
   },
+  type(p, t) {
+    // Hammering away at the laptop, now and then glancing up at the visitor
+    const glance = t % 3.4 > 2.7 ? 1 : 0;
+    const left = max(0, sin(t * 21)) * (1 - glance);
+    const right = max(0, sin(t * 17 + 2)) * (1 - glance);
+    breathe(p, t);
+    p.laptop = 1;
+    p.leftX = 0.2 + sin(t * 1.7) * 0.03;
+    p.leftY = 0.3 + left * 0.05;
+    p.leftZ = 0.36;
+    p.rightX = -0.2 + sin(t * 1.3) * 0.03;
+    p.rightY = 0.3 + right * 0.05;
+    p.rightZ = 0.36;
+    p.torsoX = 0.08;
+    p.headX = glance ? 0.02 : 0.26;
+    p.headY = glance ? 0.1 : sin(t * 0.9) * 0.06;
+    p.lookX = glance ? 0.3 : sin(t * 2.4) * 0.5;
+    p.lookY = glance ? 0 : -0.9;
+    p.brows = glance ? 0.6 : 0.15;
+    p.browTilt = glance ? 0 : -0.3;
+    p.smile = glance ? 0.9 : 0.45;
+  },
   whoa(p, t) {
     const flap = sin(t * 22) * 0.14;
     p.leftX = 0.72;
@@ -450,6 +487,8 @@ function mirror(p: Pose) {
 interface PoseOptions {
   seated?: boolean;
   mirrored?: boolean;
+  /** Keeps the laptop on his lap whatever the gesture. */
+  laptop?: boolean;
 }
 
 /** Writes the target pose for a gesture into `out`. */
@@ -457,12 +496,14 @@ export function poseFor(
   out: Pose,
   gesture: Gesture,
   t: number,
-  { seated, mirrored }: PoseOptions = {},
+  { seated, mirrored, laptop }: PoseOptions = {},
 ) {
   Object.assign(out, REST);
   GESTURES[gesture](out, t);
   if (mirrored) mirror(out);
-  if (seated) seat(out, t);
+  if (seated) seat(out, t, laptop);
+  if (laptop && seated) out.laptop = 1;
+  else if (!seated) out.laptop = 0;
 }
 
 export function walkPose(out: Pose, phase: number, run: number) {

@@ -30,8 +30,11 @@ import {
 /** What the assistant is doing while the chat is open. */
 export type RoxMood = "listening" | "reading" | "thinking" | "talking";
 
-/** Wanderers stroll around their spot, greeters stay put and wave. */
-export type RoxRole = "wander" | "greet";
+/**
+ * Wanderers stroll around their spot, greeters stay put and wave, and coders
+ * sit on the first letter of their perch heading, typing on a laptop.
+ */
+export type RoxRole = "wander" | "greet" | "laptop";
 
 interface RoxEngineOptions {
   /** Click-through layer he moves in while he is on the page. */
@@ -139,6 +142,16 @@ const WANDERINGS = [
   "shrug",
 ] as const;
 const GREETINGS = ["mail", "wink", "cheer", "dance", "spin", "laugh"] as const;
+/** Breaks between bouts of typing. */
+const AT_DESK = [
+  "invite",
+  "sip",
+  "think",
+  "wink",
+  "lookout",
+  "laugh",
+  "yawn",
+] as const;
 const PERCHED = [
   "idle",
   "idle",
@@ -306,6 +319,37 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
     };
   };
 
+  /** Top and middle of the first letter of the perch, for coders. */
+  const measureDesk = (): Perch | null => {
+    const word = options.perch;
+    const text = word?.firstChild;
+    const context = document.createElement("canvas").getContext("2d");
+    if (!word || !(text instanceof Text) || !text.data.trim() || !context) {
+      return null;
+    }
+    const at = text.data.search(/\S/);
+    const range = document.createRange();
+    range.setStart(text, at);
+    range.setEnd(text, at + 1);
+    const letter = range.getBoundingClientRect();
+    if (!letter.width) return null;
+
+    const style = getComputedStyle(word);
+    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const metrics = context.measureText(text.data[at]);
+    const bounds = layer.getBoundingClientRect();
+    const seatX = letter.left - bounds.left + letter.width / 2;
+    return {
+      top:
+        letter.top -
+        bounds.top +
+        metrics.fontBoundingBoxAscent -
+        metrics.actualBoundingBoxAscent,
+      seatX,
+      ladderX: seatX,
+    };
+  };
+
   /** Up only while he needs it: it appears for the climb and falls after. */
   let ladderUp = false;
   let ladderTimer: ReturnType<typeof setTimeout> | undefined;
@@ -400,6 +444,9 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
     dropLadder();
   };
 
+  /** A coder in his seat on the page, rather than on the chat. */
+  const atDesk = () => role === "laptop" && host === layer;
+
   const isShowing = (spot: Spot) => {
     const bounds = layer.getBoundingClientRect();
     const x = MathUtils.clamp(
@@ -422,8 +469,8 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
     maxX = Math.max(minX, left + box.width - unit * 0.7);
     home.x = role === "greet" ? (minX + maxX) / 2 : maxX;
     home.y = box.bottom - bounds.top;
-    perch = measurePerch();
-    drawLadder();
+    perch = role === "laptop" ? measureDesk() : measurePerch();
+    if (role !== "laptop") drawLadder();
 
     width = VIEW_WIDTH * unit;
     height = VIEW_HEIGHT * unit;
@@ -431,6 +478,19 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
     actor.style.height = `${height}px`;
     renderer.setPixelRatio(pixelRatio());
     renderer.setSize(width, height);
+
+    // Coders never leave their seat, so their home is the seat itself
+    if (role === "laptop") {
+      Object.assign(home, perchSeat());
+      if (host === layer && task?.kind !== "jump") {
+        Object.assign(position, home);
+        seated = true;
+        level = "perch";
+      }
+      if (reducedMotion) drawStill();
+      place();
+      return;
+    }
 
     // Observers fire for changes that move nothing, like a scrollbar coming
     // and going: keep his plans unless his places really moved
@@ -514,8 +574,33 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
     return gesture(choice);
   };
 
+  /** At the laptop: long bouts of typing, with a short break in between. */
+  const nextAtDesk = (): Task => {
+    if (!introduced) {
+      introduced = true;
+      queue = [
+        gesture("type"),
+        gesture("wink", "Shipping something cool…"),
+      ];
+      return gesture("wave", "Hey, I'm Rox!");
+    }
+    if (lastPick !== "type") {
+      lastPick = "type";
+      return {
+        kind: "gesture",
+        gesture: "type",
+        duration: 6 + Math.random() * 6,
+      };
+    }
+    const choice = pick(AT_DESK);
+    lastPick = choice;
+    if (choice === "invite") return gesture("wave", pick(INVITES));
+    return gesture(choice);
+  };
+
   const nextTask = (): Task => {
     if (seated && panel) return nextOnDialog();
+    if (role === "laptop") return nextAtDesk();
     if (!introduced) {
       introduced = true;
       if (role === "greet") {
@@ -695,7 +780,7 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
       }
     } else {
       const { gesture: name, mirrored } = current;
-      poseFor(target, name, elapsed, { seated, mirrored });
+      poseFor(target, name, elapsed, { seated, mirrored, laptop: atDesk() });
       if (name === "spin") {
         twirl = MathUtils.smootherstep(elapsed, 0.12, 0.9) * Math.PI * 2;
       }
@@ -733,7 +818,7 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
   };
 
   const drawStill = () => {
-    poseFor(drawn, "wave", 0.4, { seated });
+    poseFor(drawn, "wave", 0.4, { seated, laptop: atDesk() });
     render();
   };
 
@@ -848,8 +933,9 @@ export function createRoxEngine(options: RoxEngineOptions): RoxEngine {
             moveTo(layer);
             // Lands on the ground; nextTask then takes the ladder back up
             Object.assign(position, home);
-            level = "ground";
-            seated = false;
+            // Coders land straight back in their seat
+            level = role === "laptop" ? "perch" : "ground";
+            seated = role === "laptop";
           },
         );
       }

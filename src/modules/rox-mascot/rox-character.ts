@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   BufferAttribute,
   type BufferGeometry,
   CanvasTexture,
@@ -17,6 +18,8 @@ import {
   PerspectiveCamera,
   Quaternion,
   Scene,
+  Shape,
+  ShapeGeometry,
   SphereGeometry,
   SRGBColorSpace,
   TorusGeometry,
@@ -472,6 +475,55 @@ function buildMug() {
   ]);
 }
 
+/** Lid opening, leaning away from him, in radians from upright. */
+const LID_TILT = 0.32;
+
+/**
+ * A laptop for his lap. The base runs forward from his belly, the hinge is at
+ * the far edge, so we see the back of the lid with its lemon logo.
+ */
+function buildLaptop() {
+  const lid = (geometry: BufferGeometry) =>
+    geometry.rotateX(LID_TILT).translate(0, 0.02, 0.64);
+  return mergeGeometries([
+    paint(new BoxGeometry(0.64, 0.036, 0.42).translate(0, 0, 0.43), "#a7aab0"),
+    paint(
+      new BoxGeometry(0.54, 0.008, 0.2).translate(0, 0.021, 0.5),
+      "#5b5f66",
+    ),
+    paint(
+      new BoxGeometry(0.2, 0.006, 0.11).translate(0, 0.02, 0.3),
+      "#8d9097",
+    ),
+    paint(lid(new BoxGeometry(0.64, 0.42, 0.026).translate(0, 0.21, 0)), "#a7aab0"),
+    paint(
+      lid(new BoxGeometry(0.57, 0.35, 0.004).translate(0, 0.215, -0.014)),
+      "#dff7a6",
+    ),
+    paint(lid(buildAppleLogo().translate(0, 0.215, 0.0145)), "#ffffff"),
+  ]);
+}
+
+/** A bitten apple with its leaf, flat and facing +z, about 0.12 tall. */
+function buildAppleLogo() {
+  const body = new Shape();
+  body.moveTo(0, 30);
+  body.bezierCurveTo(-10, 38, -42, 40, -44, 8);
+  body.bezierCurveTo(-46, -22, -26, -48, -12, -46);
+  body.bezierCurveTo(-6, -45, 6, -45, 12, -46);
+  body.bezierCurveTo(24, -48, 38, -30, 42, -16);
+  // The bite
+  body.bezierCurveTo(26, -10, 24, 16, 40, 22);
+  body.bezierCurveTo(30, 40, 10, 38, 0, 30);
+  const leaf = new Shape();
+  leaf.moveTo(1, 40);
+  leaf.bezierCurveTo(3, 54, 13, 62, 22, 63);
+  leaf.bezierCurveTo(22, 50, 14, 41, 1, 40);
+  return new ShapeGeometry([body, leaf], 10)
+    .translate(0, -8, 0)
+    .scale(0.0013, 0.0013, 1);
+}
+
 /* --------------------------------------------------------------------- rig */
 
 interface Limb {
@@ -644,6 +696,7 @@ export function createRoxCharacter(): RoxCharacter {
   const leftShoe = part(buildShoe(), root);
   const rightShoe = part(buildShoe(), root);
   const mug = part(buildMug(), torso);
+  const laptop = part(buildLaptop(), root);
 
   // A long lens keeps the proportions toy-like
   const fov = 14;
@@ -761,6 +814,13 @@ export function createRoxCharacter(): RoxCharacter {
       mug.position.x += 0.05;
       mug.rotation.x = -p.sip * 0.75;
       mug.scale.setScalar(p.mug);
+    }
+
+    // Resting on his thighs, growing out of nothing when he gets it out
+    laptop.visible = p.laptop > 0.02;
+    if (laptop.visible) {
+      laptop.position.set(0, p.pelvis + 0.2, 0.43 * (1 - p.laptop));
+      laptop.scale.setScalar(p.laptop);
     }
   };
 

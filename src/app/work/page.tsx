@@ -10,8 +10,55 @@ import { ArrowUpRight } from "lucide-react";
 import Footer from "../../../modules/web/Footer";
 import { SpinningText } from "@/components/ui/spinning-text";
 import { projectNumber, projects } from "@/lib/projects";
+import RoxMascot from "@/modules/rox-mascot/RoxMascot";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+/** Graduation cap in glossy black with a lemon tassel. */
+function GradCap({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 100 72"
+      aria-hidden="true"
+      className={className}
+      style={{
+        filter: "drop-shadow(0 0.04em 0.05em rgba(0,0,0,0.35))",
+      }}
+    >
+      <defs>
+        <linearGradient id="cap-board" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3a3d42" />
+          <stop offset="0.45" stopColor="#111214" />
+          <stop offset="1" stopColor="#050505" />
+        </linearGradient>
+        <linearGradient id="cap-skull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1b1c1f" />
+          <stop offset="1" stopColor="#060606" />
+        </linearGradient>
+      </defs>
+      {/* Skull cap under the board */}
+      <path
+        d="M24 27 L24 46 Q50 60 76 46 L76 27 Q50 39 24 27 Z"
+        fill="url(#cap-skull)"
+      />
+      {/* Board */}
+      <path
+        d="M50 4 L97 21 L50 38 L3 21 Z"
+        fill="url(#cap-board)"
+      />
+      {/* Tassel */}
+      <path
+        d="M50 21 Q72 22 88 25 L88 50"
+        fill="none"
+        stroke="#c5eb35"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path d="M84 49 L92 49 L94 66 L82 66 Z" fill="#c5eb35" />
+      <circle cx="50" cy="21" r="3.6" fill="#c5eb35" />
+    </svg>
+  );
+}
 
 export default function WorkPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -20,6 +67,9 @@ export default function WorkPage() {
   const footerRef = useRef<HTMLDivElement>(null);
   const centerTitleRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const topWordRef = useRef<HTMLSpanElement>(null);
+  const mascotStandRef = useRef<HTMLSpanElement>(null);
+  const mascotWrapRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -54,6 +104,13 @@ export default function WorkPage() {
           duration: 0.8,
           ease: "power2.out",
         },
+        0,
+      );
+
+      // Rox packs up the moment the scrolling starts
+      tl.to(
+        mascotWrapRef.current,
+        { autoAlpha: 0, yPercent: -4, duration: 0.3, ease: "power2.in" },
         0,
       );
 
@@ -183,12 +240,39 @@ export default function WorkPage() {
             style={{ zIndex: 1 }}
           >
             <h1 className="font-serif font-medium text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tight text-[#141b16] text-center leading-none">
-              Top Loved Works
+              {/* Rox sits on the "T" with his laptop; the box inside only
+                  sizes him to the type */}
+              <span ref={topWordRef} className="relative">
+                Top
+                <span
+                  ref={mascotStandRef}
+                  aria-hidden="true"
+                  className="absolute top-0 left-0 h-[1.15em] w-full"
+                />
+              </span>{" "}
+              Loved Work
+              <span className="relative inline-block">
+                s
+                <GradCap className="pointer-events-none absolute top-[-0.06em] left-1/2 w-[0.72em] -translate-x-[46%] -rotate-[10deg]" />
+              </span>
             </h1>
             <p className="font-sans text-xs sm:text-sm md:text-base text-neutral-600 font-medium tracking-wide mt-3 sm:mt-5 flex items-center gap-1.5">
               <span>scroll down to see work</span>
               <span className="inline-block animate-bounce">↓</span>
             </p>
+          </div>
+
+          {/* Rox at his laptop on top of the title; gone as soon as you scroll */}
+          <div
+            ref={mascotWrapRef}
+            className="absolute inset-0"
+            style={{ zIndex: 10 }}
+          >
+            <RoxMascot
+              standRef={mascotStandRef}
+              perchRef={topWordRef}
+              role="laptop"
+            />
           </div>
 
           {/* Foreground Floating Projects Layer (Alternating Image/Text Split Screen) */}
