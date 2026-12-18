@@ -16,6 +16,8 @@ export interface RoxyMessage {
   activity?: string;
   /** Tokens, model and time, on the last message of a finished reply. */
   stats?: RoxyReplyStats;
+  /** Tools the agent used for this reply, in order, on its last message. */
+  tools?: string[];
 }
 
 export interface RoxyToolStatus {
@@ -72,6 +74,7 @@ export function useRoxyAgent() {
       ]);
       setIsStreaming(true);
       setToolStatus(null);
+      const toolsUsed: string[] = [];
 
       const history = [...messages, userMsg]
         .filter((m) => (m.role === "user" || m.role === "assistant") && m.text)
@@ -127,6 +130,7 @@ export function useRoxyAgent() {
                 text: m.text + delta,
               })),
             onToolStart: (toolName) => {
+              if (!toolsUsed.includes(toolName)) toolsUsed.push(toolName);
               setToolStatus({ toolName, status: "running" });
               const quiet = QUIET_TOOLS[toolName];
               if (quiet) {
@@ -169,7 +173,8 @@ export function useRoxyAgent() {
                 // On the last message of this reply, whatever kind it is
                 const last = prev.at(-1);
                 if (!last || last.role === "user") return prev;
-                return [...prev.slice(0, -1), { ...last, stats }];
+                const tools = toolsUsed.length ? [...toolsUsed] : undefined;
+                return [...prev.slice(0, -1), { ...last, stats, tools }];
               }),
             onFinish: finish,
             onError: fail,

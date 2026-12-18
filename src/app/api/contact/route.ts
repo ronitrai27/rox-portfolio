@@ -1,8 +1,9 @@
 import { Resend } from "resend";
 import { z } from "zod";
+import { getDb } from "@/db";
+import { contactMessages } from "@/db/schema";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
-const resend = new Resend(RESEND_API_KEY);
 
 const ROXY_PRIMARY_EMAIL = process.env.ROXY_EMAIL || "ronitrai1237@gmail.com";
 const SENDER_EMAIL =
@@ -37,6 +38,15 @@ export async function POST(req: Request) {
     }
 
     const { email, message, name } = validation.data;
+
+    // Keep every message, whatever happens to the email below
+    try {
+      await getDb()
+        .insert(contactMessages)
+        .values({ name: name?.trim() || null, email, message });
+    } catch (error) {
+      console.error("[Contact API] Could not save message:", error);
+    }
 
     if (!RESEND_API_KEY) {
       console.warn(
@@ -93,6 +103,7 @@ export async function POST(req: Request) {
 </html>
     `.trim();
 
+    const resend = new Resend(RESEND_API_KEY);
     const response = await resend.emails.send({
       from: SENDER_EMAIL,
       to: [ROXY_PRIMARY_EMAIL],

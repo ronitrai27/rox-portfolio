@@ -4,6 +4,8 @@ import path from "node:path";
 import { tool } from "ai";
 import { Resend } from "resend";
 import { z } from "zod";
+import { getDb } from "@/db";
+import { contactMessages } from "@/db/schema";
 import { ROXY_PROFILE } from "./roxy-knowledge";
 
 // Created on first use: `new Resend()` throws without a key, which would take
@@ -100,6 +102,19 @@ export const roxyTools = {
         visitorName,
         subject,
       });
+
+      // Keep it in the inbox page too, whatever happens to the email
+      try {
+        await getDb()
+          .insert(contactMessages)
+          .values({
+            name: visitorName?.trim() || null,
+            email: visitorEmail,
+            message: subject ? `${subject}\n\n${message}` : message,
+          });
+      } catch (error) {
+        console.error("[Roxy Tool] Could not save message:", error);
+      }
 
       const senderDisplayName = visitorName || "A Portfolio Visitor";
       const emailSubject =

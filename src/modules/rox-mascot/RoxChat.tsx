@@ -10,6 +10,7 @@ import {
   Mic,
   RotateCcw,
   Send,
+  Wrench,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useDragControls } from "motion/react";
@@ -336,7 +337,9 @@ function Message({
           )}
           {message.toolOutput?.message || "Done."}
         </div>
-        {message.stats && <ReplyStats stats={message.stats} />}
+        {message.stats && (
+          <ReplyStats stats={message.stats} tools={message.tools} />
+        )}
       </div>
     );
   }
@@ -366,7 +369,9 @@ function Message({
           )}
         </div>
       )}
-      {message.stats && <ReplyStats stats={message.stats} />}
+      {message.stats && (
+          <ReplyStats stats={message.stats} tools={message.tools} />
+        )}
     </div>
   );
 }
@@ -376,8 +381,20 @@ const compact = new Intl.NumberFormat("en", {
   maximumFractionDigits: 1,
 });
 
-/** Model, tokens spent and time taken, under a finished reply. */
-function ReplyStats({ stats }: { stats: RoxyReplyStats }) {
+const TOOL_LABELS: Record<string, string> = {
+  readProfile: "Read profile",
+  contactRoxy: "Sent message",
+  sendRoxyDetails: "Emailed resume",
+};
+
+/** Model, tokens spent, time taken and tools used, under a finished reply. */
+function ReplyStats({
+  stats,
+  tools,
+}: {
+  stats: RoxyReplyStats;
+  tools?: string[];
+}) {
   const seconds = stats.durationMs / 1000;
   const detail = [
     `${stats.inputTokens.toLocaleString()} in`,
@@ -390,7 +407,7 @@ function ReplyStats({ stats }: { stats: RoxyReplyStats }) {
     .join(" · ");
   return (
     <div
-      className="flex items-center gap-2.5 pl-1 font-mono text-[10px] text-black"
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-1 font-mono text-[10px] text-black"
       title={`Tokens: ${detail}`}
     >
       <span className="flex items-center gap-1">
@@ -401,6 +418,16 @@ function ReplyStats({ stats }: { stats: RoxyReplyStats }) {
         <Clock3 className="size-3" />
         {seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)}s
       </span>
+      {tools?.map((tool) => (
+        <span
+          key={tool}
+          title={`Tool used: ${tool}`}
+          className="flex items-center gap-1 rounded-full bg-[#c5eb35]/40 px-1.5 py-0.5"
+        >
+          <Wrench className="size-3" />
+          {TOOL_LABELS[tool] ?? tool}
+        </span>
+      ))}
     </div>
   );
 }

@@ -1,6 +1,8 @@
+import { desc } from "drizzle-orm";
 import type { Metadata } from "next";
-import { Resend } from "resend";
-import { CopyButton, MessageBody } from "./inbox-client";
+import { getDb } from "@/db";
+import { contactMessages } from "@/db/schema";
+import { CopyButton } from "./copy-button";
 
 // Unlisted: no links point here, and search engines are told to stay out
 export const metadata: Metadata = {
@@ -8,51 +10,27 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-const SUBJECT = "Portfolio Contact:";
+// Always fresh from the database
+export const dynamic = "force-dynamic";
 
-interface Contact {
-  id: string;
-  name: string | null;
-  email: string;
-  sentAt: string;
-}
-
-/** Every contact-form email Resend has sent, newest first. */
-async function loadContacts(): Promise<{ contacts: Contact[]; error?: string }> {
-  if (!process.env.RESEND_API_KEY) {
-    return { contacts: [], error: "RESEND_API_KEY is not set." };
+async function loadMessages() {
+  try {
+    const rows = await getDb()
+      .select()
+      .from(contactMessages)
+      .orderBy(desc(contactMessages.createdAt));
+    return { rows };
+  } catch (error) {
+    return {
+      rows: [],
+      error: error instanceof Error ? error.message : "Could not load",
+    };
   }
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  const contacts: Contact[] = [];
-  let after: string | undefined;
-  for (let page = 0; page < 5; page++) {
-    const { data, error } = await resend.emails.list(
-      after ? { limit: 100, after } : { limit: 100 },
-    );
-    if (error || !data) {
-      return { contacts, error: error?.message ?? "Could not reach Resend." };
-    }
-    for (const mail of data.data) {
-      if (!mail.subject?.startsWith(SUBJECT)) continue;
-      // "Message from Name (email)" or "Message from email"
-      const rest = mail.subject.replace(/^.*?Message from\s*/, "");
-      const named = rest.match(/^(.*)\s+\(([^)]+)\)$/);
-      contacts.push({
-        id: mail.id,
-        name: named ? named[1] : null,
-        email: mail.reply_to?.[0] ?? (named ? named[2] : rest),
-        sentAt: mail.created_at,
-      });
-    }
-    if (!data.has_more || data.data.length === 0) break;
-    after = data.data[data.data.length - 1].id;
-  }
-  return { contacts };
 }
 
 export default async function InboxPage() {
-  const { contacts, error } = await loadContacts();
-  const emails = [...new Set(contacts.map((contact) => contact.email))];
+  const { rows, error } = await loadMessages();
+  const emails = [...new Set(rows.map((row) => row.email))];
 
   return (
     <main className="min-h-screen bg-[#fafafa] px-5 py-10 font-sans text-[#141b16] sm:px-10">
@@ -61,13 +39,13 @@ export default async function InboxPage() {
           <div>
             <h1 className="font-medium font-serif text-5xl">Inbox</h1>
             <p className="mt-2 text-neutral-600 text-sm">
-              {contacts.length} message{contacts.length === 1 ? "" : "s"} from{" "}
+              {rows.length} message{rows.length === 1 ? "" : "s"} from{" "}
               {emails.length} {emails.length === 1 ? "person" : "people"}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            {emails.length > 0 && <CopyButton text={emails.join(", ")} />}
-          </div>
+          {emails.length > 0 && (
+            <CopyButton text={emails.join(", ")} label="Copy all emails" />
+          )}
         </header>
 
         {error && (
@@ -76,44 +54,44 @@ export default async function InboxPage() {
           </p>
         )}
 
-        {contacts.length === 0 && !error ? (
+        {rows.length === 0 && !error ? (
           <p className="text-neutral-500 text-sm">No messages yet.</p>
         ) : (
           <ul className="flex flex-col gap-3">
-            {contacts.map((contact) => (
+            {rows.map((row) => (
               <li
-                key={contact.id}
+                key={row.id}
                 className="rounded-2xl border border-black/8 bg-white p-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    {contact.name && (
-                      <p className="font-semibold text-base">{contact.name}</p>
+                    {row.name && (
+                      <p className="font-semibold text-base">{row.name}</p>
                     )}
                     <a
-                      href={`mailto:${contact.email}`}
+                      href={`mailto:${row.email}`}
                       className="break-all text-[#123826] text-sm underline-offset-2 hover:underline"
                     >
-                      {contact.email}
+                      {row.email}
                     </a>
                   </div>
                   <div className="flex items-center gap-3">
                     <time
-                      dateTime={contact.sentAt}
+                      dateTime={row.createdAt.toISOString()}
                       className="text-neutral-500 text-xs"
                     >
-                      {new Date(contact.sentAt).toLocaleString("en-IN", {
+                      {row.createdAt.toLocaleString("en-IN", {
                         dateStyle: "medium",
                         timeStyle: "short",
                         timeZone: "Asia/Kolkata",
                       })}
                     </time>
-                    <CopyButton text={contact.email} />
+                    <CopyButton text={row.email} />
                   </div>
                 </div>
-                <div className="mt-3">
-                  <MessageBody id={contact.id} />
-                </div>
+                <p className="mt-3 whitespace-pre-wrap rounded-xl border-[#c5eb35] border-l-4 bg-[#f6f6f4] px-4 py-3 text-neutral-800 text-sm leading-relaxed">
+                  {row.message}
+                </p>
               </li>
             ))}
           </ul>

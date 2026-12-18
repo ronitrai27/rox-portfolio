@@ -16,9 +16,9 @@ export type RoxyTools = InferUITools<typeof roxyTools>;
 export type RoxyUIMessage = UIMessage<never, UIDataTypes, RoxyTools>;
 
 // ============================================================================
-// RATE LIMITER CONFIG: Max 3 requests per IP per minute
+// RATE LIMITER CONFIG: Max 12 requests per IP per minute
 // ============================================================================
-const RATE_LIMIT_MAX_REQUESTS = 3;
+const RATE_LIMIT_MAX_REQUESTS = 12;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 60 seconds
 
 const ipRequestMap = new Map<string, number[]>();
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     if (!allowed) {
       return new Response(
         JSON.stringify({
-          error: `Rate limit reached: Max 3 requests allowed per minute. Please try again in ${retryAfterSeconds}s.`,
+          error: `You're asking faster than I can keep up! Please try again in ${retryAfterSeconds}s.`,
         }),
         {
           status: 429,
