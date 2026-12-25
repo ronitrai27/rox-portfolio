@@ -103,7 +103,7 @@ export const projects: Project[] = [
     tech: ["LangGraph", "Hybrid RAG", "Temporal.io", "Guardrails", "Cohere"],
     image: "/pan-agent.png",
     githubUrl: "https://github.com/ronitrai27/customer_agent_punjabi",
-    displayUrl: "http://localhost:3000",
+    displayUrl: "ronitrai27/customer_agent_punjabi",
   },
   {
     id: "vocalx",
@@ -114,7 +114,7 @@ export const projects: Project[] = [
     tech: ["Vapi", "Next.js 16", "React 19"],
     image: "/vocalx.png",
     githubUrl: "https://github.com/ronitrai27/AI-VOICE-APP",
-    liveUrl: "https://www.vocalx.xyz",
+    displayUrl: "ronitrai27/AI-VOICE-APP",
   },
 ];
 

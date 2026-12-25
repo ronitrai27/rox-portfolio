@@ -289,7 +289,7 @@ export default function WorkPage() {
                   ? project.liveUrl
                       .replace(/^https?:\/\//, "")
                       .replace(/\/$/, "")
-                  : "http://localhost:3000");
+                  : project.githubUrl.replace(/^https?:\/\/github\.com\//, ""));
 
               return (
                 <div

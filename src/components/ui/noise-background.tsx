@@ -67,6 +67,8 @@ export const NoiseBackground = ({
   animating = true,
 }: NoiseBackgroundProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Repainting the glow every frame makes phones stutter while scrolling
+  const isWideRef = useRef(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
@@ -83,6 +85,7 @@ export const NoiseBackground = ({
   // Initialize position to center
   useEffect(() => {
     if (!containerRef.current) return;
+    isWideRef.current = window.matchMedia("(min-width: 768px)").matches;
 
     const container = containerRef.current;
     const rect = container.getBoundingClientRect();
@@ -117,7 +120,7 @@ export const NoiseBackground = ({
 
   // Animate using motion/react's useAnimationFrame
   useAnimationFrame((time) => {
-    if (!animating || !containerRef.current) return;
+    if (!animating || !isWideRef.current || !containerRef.current) return;
 
     const rect = containerRef.current.getBoundingClientRect();
     const maxX = rect.width;
@@ -215,11 +218,9 @@ export const NoiseBackground = ({
       />
 
       {/* Static Noise Pattern */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <img
-          src="https://assets.aceternity.com/noise.webp"
-          alt=""
-          className="h-full w-full object-cover opacity-[var(--noise-opacity)]"
+      <div className="hidden md:block pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="bg-noise h-full w-full opacity-[var(--noise-opacity)]"
           style={{ mixBlendMode: "overlay" }}
         />
       </div>

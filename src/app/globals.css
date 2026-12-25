@@ -9,18 +9,18 @@
 @theme {
   --color-primary: #DEDBC8;
   --color-lemon: #c5eb35;
-  --font-serif: 'Instrument Serif', serif;
-  --font-silkscreen: 'Silkscreen', cursive;
-  --font-sans: 'Inter', sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-silkscreen: var(--font-silk), monospace;
+  --font-sans: var(--font-inter), sans-serif;
 }
 
 :root {
   /* One design pixel of the hero, which is drawn for an 824px tall screen
      and needs 1340px of width */
   --hero-u: min(calc(100vw / 1340), calc(100svh / 824));
-  --font-serif: 'Instrument Serif', serif;
-  --font-silkscreen: 'Silkscreen', cursive;
-  --font-sans: 'Inter', sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-silkscreen: var(--font-silk), monospace;
+  --font-sans: var(--font-inter), sans-serif;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -57,25 +57,27 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Hide the real cursor only while SmoothCursor is there to replace it */
+.smooth-cursor * {
   cursor: none !important;
 }
 
-input,
-textarea,
-select {
+.smooth-cursor :is(input, textarea, select) {
   cursor: text !important;
 }
 
 .font-serif {
-  font-family: 'Instrument Serif', serif;
+  font-family: var(--font-instrument), Georgia, serif;
 }
 
 .font-silkscreen {
-  font-family: 'Silkscreen', cursive;
+  font-family: var(--font-silk), monospace;
 }
 
 .font-sans {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }
 
 body {
@@ -197,5 +199,50 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Desktop intro: CSS only, so it can never get stuck waiting for JavaScript */
+@property --intro-count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.intro-screen {
+  display: none;
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .intro-screen {
+    display: flex;
+    animation: intro-lift 0.8s cubic-bezier(0.76, 0, 0.24, 1) 1.7s forwards;
+  }
+  .intro-char {
+    animation: intro-char 1ms calc(var(--i) * 110ms + 150ms) both;
+  }
+  .intro-count {
+    animation: intro-count 1.5s ease-in-out forwards;
+    counter-reset: intro var(--intro-count);
+  }
+  .intro-count::after {
+    content: counter(intro);
+  }
+}
+
+@keyframes intro-lift {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@keyframes intro-char {
+  from {
+    font-size: 0;
+  }
+}
+@keyframes intro-count {
+  to {
+    --intro-count: 100;
   }
 }

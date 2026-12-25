@@ -68,6 +68,17 @@ export default function RoxMascot({
     };
 
     const start = async () => {
+      // On a slow or data-saving connection the light button does the job
+      const { connection } = navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      };
+      if (
+        connection?.saveData ||
+        /2g|3g/.test(connection?.effectiveType ?? "")
+      ) {
+        setStatus("failed");
+        return;
+      }
       try {
         // His shirt is printed with the site font
         const [{ createRoxEngine }] = await Promise.all([

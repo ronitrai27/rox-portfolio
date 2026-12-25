@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { forwardRef, useEffect, useRef } from "react";
+import Image from "next/image";
+import React, { forwardRef, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -14,14 +14,21 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface OverlayProps {
   className?: string;
-  onVideoClick?: () => void;
+}
+
+/** Text split into words that light up one by one as the page scrolls. */
+function Words({ children }: { children: string }) {
+  return children.split(" ").map((word, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: fixed text
+    <React.Fragment key={i}>
+      <span className="overlay-word">{word}</span>{" "}
+    </React.Fragment>
+  ));
 }
 
 const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
-  ({ className = "", onVideoClick }, ref) => {
-    const router = useRouter();
+  ({ className = "" }, ref) => {
     const sectionRef = useRef<HTMLDivElement>(null);
-    const videoRef = useRef<HTMLVideoElement>(null);
 
     // Projects & Curtain Lift elements
     const stageContainerRef = useRef<HTMLDivElement>(null);
@@ -44,118 +51,26 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
       }
     };
 
-    // Ensure video always plays muted and in a loop
-    useEffect(() => {
-      const vid = videoRef.current;
-      if (vid) {
-        vid.muted = true;
-        vid.play().catch(() => {});
-      }
-    }, []);
-
-    // 1. GSAP animation: About Me text highlights line by line
+    // 1. The words follow the scroll position: down reveals them one by one, up
+    // hides them again. Only opacity changes, which phones can do smoothly.
     useGSAP(
       () => {
-        if (!sectionRef.current) return;
-
-        const lines = gsap.utils.toArray<HTMLElement>(
-          ".overlay-headline-line",
-          sectionRef.current,
-        );
-
-        // Initial state: dim/translucent text and subtle offsets
-        gsap.set(lines, {
-          color: "rgba(255, 255, 255, 0.22)",
-          opacity: 0.35,
-          y: 8,
+        gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+          const reveal = (block: string, start: string, end: string) =>
+            gsap.fromTo(
+              `${block} .overlay-word`,
+              { opacity: 0.08 },
+              {
+                opacity: 1,
+                ease: "none",
+                duration: 1,
+                stagger: 0.5,
+                scrollTrigger: { trigger: block, start, end, scrub: true },
+              },
+            );
+          reveal(".overlay-headline", "top 80%", "bottom 50%");
+          reveal(".overlay-subtext", "top 75%", "bottom 55%");
         });
-        gsap.set(".overlay-kicker", { autoAlpha: 0, y: 10 });
-        gsap.set(".overlay-subtext", { autoAlpha: 0, y: 16 });
-        gsap.set(".overlay-video-capsule-wrapper", {
-          autoAlpha: 0,
-          scale: 0.95,
-          y: 20,
-        });
-
-        const textTl = gsap.timeline({ paused: true });
-
-        textTl.to(".overlay-kicker", {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.45,
-          ease: "power2.out",
-        });
-
-        textTl.to(
-          lines,
-          {
-            color: "#ffffff",
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            stagger: 0.28,
-            ease: "power2.out",
-          },
-          "-=0.15",
-        );
-
-        textTl.to(
-          ".overlay-subtext",
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.7,
-            ease: "power2.out",
-          },
-          "-=0.25",
-        );
-
-        textTl.to(
-          ".overlay-video-capsule-wrapper",
-          {
-            autoAlpha: 1,
-            scale: 1,
-            y: 0,
-            duration: 0.8,
-            ease: "power3.out",
-          },
-          "-=0.4",
-        );
-
-        let hasPlayed = false;
-
-        ScrollTrigger.create({
-          trigger: sectionRef.current,
-          start: "top 75%",
-          onEnter: () => {
-            if (!hasPlayed) {
-              hasPlayed = true;
-              textTl.play();
-            }
-          },
-          onLeaveBack: () => {
-            hasPlayed = false;
-            textTl.reverse();
-          },
-        });
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting && !hasPlayed) {
-                hasPlayed = true;
-                textTl.play();
-              }
-            });
-          },
-          { threshold: 0.2 },
-        );
-
-        observer.observe(sectionRef.current);
-
-        return () => {
-          observer.disconnect();
-        };
       },
       { scope: sectionRef },
     );
@@ -290,11 +205,11 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
         className={`relative w-full bg-[#123826] text-white select-none ${className}`}
       >
         {/* ==================================================================== */}
-        {/* STAGE 1: ABOUT ME & VIDEO CAPSULE (NO ROUNDED TOP CORNERS)           */}
+        {/* STAGE 1: ABOUT ME & LINK TO THE ABOUT PAGE                            */}
         {/* ==================================================================== */}
         <div
           id="about-section"
-          className="relative min-h-screen w-full flex flex-col justify-between items-center px-4 sm:px-6 md:px-12 py-12 sm:py-16 md:py-20 overflow-hidden bg-[#123826] rounded-t-none z-20"
+          className="relative min-h-screen w-full flex flex-col justify-center md:justify-between items-center gap-14 px-4 sm:px-6 md:px-12 pt-16 pb-32 md:py-20 overflow-hidden bg-[#123826] rounded-t-none z-20"
         >
           {/* Subtle radial emerald background ambient glow */}
           <div
@@ -306,75 +221,65 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
           />
 
           {/* Film grain noise overlay */}
-          <div className="absolute inset-0 bg-noise opacity-15 pointer-events-none mix-blend-overlay" />
+          <div className="hidden md:block absolute inset-0 bg-noise opacity-15 pointer-events-none mix-blend-overlay" />
 
           {/* Top/Center: About Me Content */}
           <div className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center pt-2 sm:pt-6">
             {/* Top Category Badge */}
-            <div className="overlay-kicker flex items-center gap-2 px-8 py-1.5 rounded-full bg-white/25 border border-white/10 backdrop-blur-sm mb-5 sm:mb-7">
+            <div className="flex items-center gap-2 px-8 py-1.5 rounded-full bg-white/25 border border-white/10 mb-5 sm:mb-7">
               <span className="w-1.5 h-1.5 rounded-full bg-[#c5eb35]" />
               <span className="font-sans text-sm tracking-wide">ABOUT ME</span>
             </div>
 
             {/* Center Bold Big About Me */}
-            <h2 className="font-sans font-normal tracking-tight text-2xl sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.6rem] leading-[1.12] sm:leading-[1.16] text-center max-w-5xl mx-auto flex flex-col items-center">
-              <span className="overlay-headline-line block transition-colors duration-300">
-                I am ROX, an experienced
+            <h2 className="overlay-headline font-sans font-normal tracking-tight text-[1.75rem] sm:text-4xl md:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.6rem] leading-[1.12] sm:leading-[1.16] text-center text-balance max-w-5xl mx-auto">
+              <span className="md:block">
+                <Words>I am ROX, an experienced</Words>
               </span>
-
-              <span className="overlay-headline-line block transition-colors duration-300">
-                <span className="font-serif italic font-normal text-inherit tracking-normal px-1">
-                  Full-Stack AI Engineer
-                </span>{" "}
-                who
+              <span className="md:block">
+                <span className="font-serif italic tracking-normal">
+                  <Words>Full-Stack AI Engineer</Words>
+                </span>
+                <Words>who</Words>
               </span>
-
-              <span className="overlay-headline-line block transition-colors duration-300">
-                architects intelligent systems,
+              <span className="md:block">
+                <Words>architects intelligent systems,</Words>
               </span>
-
-              <span className="overlay-headline-line block transition-colors duration-300">
-                builds at scale, ships relentlessly,
+              <span className="md:block">
+                <Words>builds at scale, ships relentlessly,</Words>
               </span>
-
-              <span className="overlay-headline-line block transition-colors duration-300">
-                breaks boundaries, and builds again.
+              <span className="md:block">
+                <Words>breaks boundaries, and builds again.</Words>
               </span>
             </h2>
 
             {/* Subtext below it */}
-            <p className="overlay-subtext font-sans text-xs sm:text-sm md:text-[15px] lg:text-base text-neutral-300 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-6 sm:mt-12 px-4">
-              I&apos;m Ronit Rai. I work across AI/ML, LLMs, RAG, multi-agent systems, MCP,
-              distributed architectures, cloud infrastructure, and full-stack
-              engineering — turning ambitious ideas into production-grade
-              systems built to scale.
+            <p className="overlay-subtext font-sans text-sm md:text-[15px] lg:text-base text-neutral-300 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-6 sm:mt-12 px-4">
+              <Words>
+                {
+                  "I'm Ronit Rai. I work across AI/ML, LLMs, RAG, multi-agent systems, MCP, distributed architectures, cloud infrastructure, and full-stack engineering — turning ambitious ideas into production-grade systems built to scale."
+                }
+              </Words>
             </p>
           </div>
 
-          {/* Bottom: Wide Video Capsule */}
-          <div className="relative z-30 w-full flex flex-col items-center mt-auto pt-14 sm:pt-18 md:pt-22 pb-2 sm:pb-4 pointer-events-auto">
-            <div className="overlay-video-capsule-wrapper w-full flex justify-center px-2 sm:px-4">
+          {/* Bottom: wide link to the about page, always visible */}
+          <div className="relative z-30 w-full flex flex-col items-center md:mt-auto md:pb-4 pointer-events-auto">
+            <div className="w-full flex justify-center px-2 sm:px-4">
               <Link
                 href="/about"
-                onClick={() => router.push("/about")}
-                aria-label="Know more about me"
                 className="group relative cursor-pointer block rounded-full p-[2px] hover:from-[#c5eb35]/90 hover:via-white/40 hover:to-[#c5eb35]/40 transition-all duration-500 w-full max-w-[720px] sm:max-w-[880px] md:max-w-[1020px] lg:max-w-[900px] z-30 pointer-events-auto"
               >
                 <div className="relative w-full h-[105px] sm:h-[135px] md:h-[200px] lg:h-[245px] rounded-full overflow-hidden flex items-center justify-center">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    className="absolute inset-0 w-full h-full object-cover brightness-[0.95] contrast-[1.05] group-hover:scale-106 transition-transform duration-700 ease-out"
-                  >
-                    <source
-                      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_202655_a7f5aca0-2f80-4bc9-bcb5-96ac95662003.mp4"
-                      type="video/mp4"
-                    />
-                  </video>
+                  <Image
+                    src="/hills.webp"
+                    alt=""
+                    fill
+                    loading="eager"
+                    fetchPriority="low"
+                    sizes="(min-width: 1024px) 900px, 95vw"
+                    className="object-cover group-hover:scale-106 transition-transform duration-700 ease-out"
+                  />
 
                   <div className="absolute inset-0 bg-black/30 group-hover:bg-black/15 transition-colors duration-500 pointer-events-none" />
 
@@ -413,7 +318,7 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
             />
 
             {/* Film grain noise overlay */}
-            <div className="absolute inset-0 bg-noise opacity-10 pointer-events-none mix-blend-overlay" />
+            <div className="hidden md:block absolute inset-0 bg-noise opacity-10 pointer-events-none mix-blend-overlay" />
 
             {/* Centered "Projects" & "Top Loved Works" */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 px-4 text-center">
@@ -444,11 +349,12 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
                 >
                   {/* Project Screenshot — Clean & Natural */}
                   <div className="relative w-full h-full overflow-hidden bg-neutral-100">
-                    <img
+                    <Image
                       src={project.image}
                       alt={`${project.title}: ${project.tagline}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-top group-hover:scale-104 transition-transform duration-700 ease-out"
+                      fill
+                      sizes="(min-width: 1280px) 650px, (min-width: 1024px) 610px, (min-width: 768px) 510px, (min-width: 640px) 420px, 320px"
+                      className="object-cover object-top group-hover:scale-104 transition-transform duration-700 ease-out"
                     />
 
                     {/* Subtle bottom-only shade strictly to make text readable */}
@@ -456,11 +362,11 @@ const Overlay = forwardRef<HTMLDivElement, OverlayProps>(
 
                     {/* Top Number & External Arrow with Frosted Glass Badges */}
                     <div className="absolute top-3.5 sm:top-4 left-3.5 sm:left-4 right-3.5 sm:right-4 flex justify-between items-center z-10">
-                      <span className="px-2.5 py-0.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-mono font-medium text-white tracking-widest shadow-xs">
+                      <span className="px-2.5 py-0.5 rounded-full bg-black/55 border border-white/20 text-[11px] sm:text-xs font-mono font-medium text-white tracking-widest shadow-xs">
                         {projectNumber(index)}
                       </span>
 
-                      <div className="w-8 h-8 rounded-full bg-black/35 backdrop-blur-md border border-white/20 flex items-center justify-center text-white group-hover:bg-[#c5eb35] group-hover:text-black group-hover:rotate-45 transition-all duration-300 shadow-xs">
+                      <div className="w-8 h-8 rounded-full bg-black/55 border border-white/20 flex items-center justify-center text-white group-hover:bg-[#c5eb35] group-hover:text-black group-hover:rotate-45 transition-all duration-300 shadow-xs">
                         <ArrowUpRight className="w-4 h-4" />
                       </div>
                     </div>

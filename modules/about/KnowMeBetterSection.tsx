@@ -130,7 +130,7 @@ const KnowMeBetterSection = forwardRef<HTMLDivElement, KnowMeBetterProps>(
                 01 / Background &amp; Philosophy
               </div>
               <h2
-                style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+                style={{ fontFamily: "var(--font-instrument), Georgia, serif" }}
                 className="text-4xl sm:text-6xl md:text-7xl text-[#141b16] font-normal tracking-[-0.02em] leading-[1.05]"
               >
                 Know me <span className="italic font-normal">better</span>.

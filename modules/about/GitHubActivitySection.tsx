@@ -254,7 +254,7 @@ export default function GitHubActivitySection() {
             03 / Open Source &amp; Activity
           </div>
           <h2
-            style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+            style={{ fontFamily: "var(--font-instrument), Georgia, serif" }}
             className="text-4xl sm:text-6xl text-[#141b16] font-normal tracking-[-0.02em] leading-[1.05]"
           >
             GitHub <span className="italic font-normal">Activity &amp; Stats</span>.

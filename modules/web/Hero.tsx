@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
@@ -14,10 +14,16 @@ import PixelPortrait from "./PixelPortrait";
 gsap.registerPlugin(useGSAP, SplitText);
 
 interface HeroProps {
+  /** The visitor can see the hero: start the portrait and the mascot. */
   isLoaded?: boolean;
+  /** Play the entrance; otherwise the hero is simply there. */
+  animate?: boolean;
 }
 
-export default function Hero({ isLoaded = false }: HeroProps) {
+export default function Hero({
+  isLoaded = false,
+  animate = false,
+}: HeroProps) {
   const containerRef = useRef<HTMLElement>(null);
   const topNavRef = useRef<HTMLDivElement>(null);
   const title1Ref = useRef<HTMLHeadingElement>(null);
@@ -27,43 +33,17 @@ export default function Hero({ isLoaded = false }: HeroProps) {
   const bottomSocialsRef = useRef<HTMLDivElement>(null);
   const mascotStandRef = useRef<HTMLDivElement>(null);
 
-  // Set initial states for clean GSAP entrance
-  useGSAP(
-    () => {
-      const safeSet = (
-        targets: (Element | null | undefined)[] | Element | null | undefined,
-        vars: gsap.TweenVars,
-      ) => {
-        const valid = Array.isArray(targets)
-          ? targets.filter((el): el is Element => Boolean(el))
-          : targets
-            ? [targets]
-            : [];
-        if (valid.length > 0) {
-          gsap.set(valid, vars);
-        }
-      };
+  // Entrance, played while the intro lifts. Everything is visible until then, so
+  // the hero never depends on this code having loaded.
+  useLayoutEffect(() => {
+    if (!animate) return;
 
-      safeSet(topNavRef.current, { autoAlpha: 0, y: -25 });
-      safeSet([title1Ref.current, title2Ref.current], { autoAlpha: 0 });
-      safeSet(taglineRef.current, { autoAlpha: 0, y: 30 });
-      safeSet(
-        [
-          bottomArrowRef.current,
-          bottomSocialsRef.current,
-        ],
-        {
-          autoAlpha: 0,
-          scale: 0.85,
-        },
-      );
-    },
-    { scope: containerRef },
-  );
-
-  // Trigger smooth entrance animation as soon as the loading screen finishes
-  useEffect(() => {
-    if (!isLoaded) return;
+    gsap.set(topNavRef.current, { autoAlpha: 0, y: -25 });
+    gsap.set(taglineRef.current, { autoAlpha: 0, y: 30 });
+    gsap.set([bottomArrowRef.current, bottomSocialsRef.current], {
+      autoAlpha: 0,
+      scale: 0.85,
+    });
 
     const tl = gsap.timeline({
       defaults: { ease: "power3.out" },
@@ -91,7 +71,6 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       SplitText.create(title, { type: "chars" }),
     );
     splits.forEach((split, i) => {
-      tl.set(titles[i], { autoAlpha: 1 }, 0);
       tl.from(
         split.chars,
         {
@@ -147,7 +126,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       tl.kill();
       for (const split of splits) split.revert();
     };
-  }, [isLoaded]);
+  }, [animate]);
 
   // Titles drift slightly against the pointer, giving the hero some depth
   useGSAP(
@@ -183,7 +162,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
   return (
     <section
       ref={containerRef}
-      className="relative h-screen w-full bg-[#eaeae8] text-black overflow-hidden flex flex-col justify-between px-6 py-6 stage:p-[calc(var(--hero-u)*24)] select-none"
+      className="relative h-svh w-full bg-[#eaeae8] text-black overflow-hidden flex flex-col justify-between px-6 py-6 stage:p-[calc(var(--hero-u)*24)] select-none"
     >
       {/* Top Header Bar */}
       <header
@@ -276,7 +255,10 @@ export default function Hero({ isLoaded = false }: HeroProps) {
       </div>
 
       {/* Portrait: pixels that scatter under the pointer and spring back */}
-      <PixelPortrait isLoaded={isLoaded} stageRef={containerRef} />
+      <PixelPortrait
+        isLoaded={isLoaded}
+        animate={animate}
+        stageRef={containerRef} />
 
       {/* Where the mascot lives: the free space beside the buttons, or between
           them and the portrait on narrow screens. On wide screens he puts a
@@ -291,8 +273,9 @@ export default function Hero({ isLoaded = false }: HeroProps) {
         perchRef={title2Ref}
       />
 
-      {/* Bottom Controls Bar */}
-      <footer className="hero-scale relative z-30 w-full max-w-7xl mx-auto flex justify-between items-center mt-2 sm:mt-4">
+      {/* Bottom Controls Bar. On phones the navigation pill covers the bottom
+          edge, so the social icons move up between the name and Contact */}
+      <footer className="hero-scale z-30 flex justify-between items-center sm:relative sm:w-full sm:max-w-7xl sm:mx-auto sm:mt-4 max-sm:absolute max-sm:top-6 max-sm:left-[40%] max-sm:h-10 max-sm:-translate-x-1/2">
         {/* Bottom Left: Spinning Text Scroll Indicator */}
         <div
           ref={bottomArrowRef}
@@ -302,7 +285,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
               behavior: "smooth",
             })
           }
-          className="relative flex items-center justify-center cursor-pointer select-none group w-14 h-14 sm:w-16 sm:h-16"
+          className="relative hidden sm:flex items-center justify-center cursor-pointer select-none group w-14 h-14 sm:w-16 sm:h-16"
           aria-label="Scroll down"
         >
           <SpinningText
@@ -316,7 +299,7 @@ export default function Hero({ isLoaded = false }: HeroProps) {
         </div>
 
         {/* Spacer */}
-        <div className="flex-1" />
+        <div className="hidden sm:block flex-1" />
 
         {/* Bottom Right: Social Icons (GitHub, LinkedIn, X) */}
         <div
