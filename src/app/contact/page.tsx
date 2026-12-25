@@ -101,7 +101,7 @@ export default function ContactPage() {
             • Get In Touch •
           </span>
           <h1
-            style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+            style={{ fontFamily: "var(--font-instrument), Georgia, serif" }}
             className="text-5xl sm:text-6xl md:text-7xl leading-tight font-normal tracking-tight text-[#141b16]"
           >
             Let&apos;s build something <em className="italic">extraordinary.</em>

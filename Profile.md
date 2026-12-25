@@ -97,7 +97,7 @@ Only write things you are happy for any visitor to read.
 - Connects Gmail, Slack and Discord and turns daily chaos into automated action. Stack: LangGraph, FastAPI, Composio.
 
 ### vocalx: AI voice recruitment and proctoring engine
-- Live: https://www.vocalx.xyz · Code: https://github.com/ronitrai27/AI-VOICE-APP
+- Code: https://github.com/ronitrai27/AI-VOICE-APP
 - Automates job-description parsing, question generation and real-time proctored voice interviews with analytics. Stack: Vapi, Next.js 16, React 19.
 
 ### This portfolio

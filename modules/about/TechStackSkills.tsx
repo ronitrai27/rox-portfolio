@@ -401,7 +401,7 @@ export default function TechStackSkills() {
             02 / Technical Arsenal
           </div>
           <h2
-            style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+            style={{ fontFamily: "var(--font-instrument), Georgia, serif" }}
             className="text-4xl sm:text-6xl text-[#141b16] font-normal tracking-[-0.02em] leading-[1.05]"
           >
             Skills &amp; <span className="italic font-normal">Tech Stack</span>.

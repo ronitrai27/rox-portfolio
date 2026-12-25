@@ -11,23 +11,27 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface PixelPortraitProps {
   isLoaded: boolean;
+  /** Build the portrait out of loose pixels when it appears. */
+  animate: boolean;
   /** Element whose pointer movement disturbs the portrait. */
   stageRef: RefObject<HTMLElement | null>;
 }
 
 /**
  * The hero photo, drawn with Three.js as pixels that scatter around the pointer
- * and spring back. Falls back to the plain photo when WebGL is unavailable or
- * the visitor prefers reduced motion.
+ * and spring back. The plain photo shows until that is ready, and stays on
+ * phones, without WebGL and when the visitor prefers reduced motion.
  */
 export default function PixelPortrait({
   isLoaded,
+  animate,
   stageRef,
 }: PixelPortraitProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const engineRef = useRef<PixelPortraitEngine | null>(null);
+  const photoSeenRef = useRef(false);
   const [mode, setMode] = useState<"pending" | "pixels" | "photo">("pending");
 
   useEffect(() => {
@@ -37,7 +41,11 @@ export default function PixelPortrait({
     const stage = stageRef.current;
     if (!layer || !box || !image || !stage) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      !window.matchMedia(
+        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      ).matches
+    ) {
       setMode("photo");
       return;
     }
@@ -110,25 +118,25 @@ export default function PixelPortrait({
 
   useGSAP(
     () => {
-      if (!isLoaded || mode === "pending") return;
-
-      if (mode === "photo") {
-        gsap.to(imageRef.current, {
-          opacity: 1,
-          duration: 1.2,
-          ease: "power2.out",
-        });
+      if (!isLoaded) return;
+      if (mode !== "pixels") {
+        photoSeenRef.current = true;
         return;
       }
 
-      // Entrance: the portrait builds itself out of loose pixels
-      const progress = { value: 0 };
-      gsap.to(progress, {
-        value: 1,
-        duration: 2.4,
-        ease: "power1.inOut",
-        onUpdate: () => engineRef.current?.setAssemble(progress.value),
-      });
+      if (animate && !photoSeenRef.current) {
+        // Entrance: the portrait builds itself out of loose pixels
+        const progress = { value: 0 };
+        gsap.to(progress, {
+          value: 1,
+          duration: 2.4,
+          ease: "power1.inOut",
+          onUpdate: () => engineRef.current?.setAssemble(progress.value),
+        });
+      } else {
+        // The photo was already on show: swap it for the same picture in pixels
+        engineRef.current?.setAssemble(1);
+      }
 
       // Scrolling away blows the pixels off; scrolling back restores them
       ScrollTrigger.create({
@@ -138,7 +146,7 @@ export default function PixelPortrait({
         onRefresh: (self) => engineRef.current?.setDissolve(self.progress),
       });
     },
-    { dependencies: [isLoaded, mode] },
+    { dependencies: [isLoaded, animate, mode] },
   );
 
   return (
@@ -157,7 +165,7 @@ export default function PixelPortrait({
           fill
           priority
           sizes="(min-width: 768px) and (min-aspect-ratio: 5/4) min(43vw, 78vh), (min-width: 640px) 460px, 85vw"
-          className="object-contain object-bottom opacity-0"
+          className={`object-contain object-bottom ${mode === "pixels" ? "opacity-0" : ""}`}
         />
       </div>
     </div>

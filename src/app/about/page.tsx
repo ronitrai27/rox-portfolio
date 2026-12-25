@@ -93,7 +93,7 @@ export default function AboutPage() {
           {/* Big Editorial Headline */}
           <h1
             ref={headlineRef}
-            style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+            style={{ fontFamily: "var(--font-instrument), Georgia, serif" }}
             className="text-[44px] sm:text-[66px] md:text-[80px] lg:text-[92px] leading-[1.06] tracking-[-0.025em] text-[#141b16] font-normal"
           >
             I design products that <em className="italic font-normal">feel</em>{" "}

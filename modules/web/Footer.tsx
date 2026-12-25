@@ -38,7 +38,7 @@ const Footer = forwardRef<HTMLDivElement, FooterProps>(
         />
 
         {/* Film grain noise overlay */}
-        <div className="absolute inset-0 bg-noise opacity-15 pointer-events-none mix-blend-overlay" />
+        <div className="hidden md:block absolute inset-0 bg-noise opacity-15 pointer-events-none mix-blend-overlay" />
 
         {/* Rox, waving next to the email address */}
         <RoxMascot standRef={mascotStandRef} role="greet" />
